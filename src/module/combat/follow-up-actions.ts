@@ -63,7 +63,6 @@ export class FollowUpManager {
 
   private usableFollowUpsList(combatant: PersonaCombatant, activationRoll: number) : FollowUpActionData[] {
     return [
-      // ...this.actAgain(),
       ...this.allOutCheck(combatant),
       ...this.personalFollowUps(combatant, activationRoll),
       ...this.teamWorkActions(combatant, activationRoll)];
@@ -246,11 +245,8 @@ export class FollowUpManager {
     return comb;
   }
   private getPowerAndCombatant(ev: JQuery.Event)  {
-    // const combatantId = HTMLTools.getClosestData(ev, "combatantId");
     const powerId = HTMLTools.getClosestData(ev, "powerId");
     const comb = this.getCombatant(ev);
-    // const comb =combat?.combatants.find(c => c.id == combatantId) as PersonaCombatant;
-    // if (!combat  || !comb) {throw new PersonaError(`Can't find combatnat ${combatantId}`);}
     const power = comb.actor.persona().powers.find(x=> x.id == powerId && x.isUsableType()) ?? comb.actor.items.find(x=> x.id == powerId && x.isUsableType()) as U<Usable>;
     if (!power) {
       throw new PersonaError(`Can't find power ${powerId} on ${comb.actor.name}`);
@@ -262,7 +258,6 @@ export class FollowUpManager {
     ev.stopPropagation();
     await lockObject(this, async () => {
     const {power, comb} = this.getPowerAndCombatant(ev);
-    // await CombatPanel.instance.setMode("main");
     await this.combat.combatEngine.usePower(comb.token, power);
     await this.panel.pop();
     }, {
@@ -277,7 +272,6 @@ export class FollowUpManager {
     await lockObject(this, async () => {
     const {power, comb} = this.getPowerAndCombatant(ev);
     const target = this.getPowerTarget(ev);
-    // await CombatPanel.instance.setMode("main");
     await this.combat.combatEngine.usePower(comb.token, power, [target.token]);
     await this.panel.pop();
     }, {
@@ -298,13 +292,11 @@ export class FollowUpManager {
       if (teammate.isOwner) {
         await this.panel.pop();
         await this.prepareToActOnTeammateAction(teammate.actor, comb.actor);
-        // await CombatPanel.instance.setTarget(teammate.token);
         await CombatPanel.instance.setMode("main");
         return;
       }
       if ( await this.combat?.callOnTeammateForTeamworkMove(teammate, comb.token )) {
         await this.panel.pop();
-        // await CombatPanel.instance.setMode("main");
       }
     }, {
       "inUseMsg":"already doing another follow up",
@@ -337,7 +329,7 @@ export class FollowUpManager {
       PersonaError.softFail("No leader specified for teamwork request");
     }
     if (!PersonaSettings.debugMode() && leader && actor.isPC() && leader.isPCLike()) {
-      try{ 
+      try{
         await actor.social.addInspiration(leader, -1);
       } catch { }
     }

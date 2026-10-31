@@ -990,7 +990,7 @@ export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, Persona
           const i = PersonaDB.getItemById(id);
           return (i ? [i as Power] : []);
         });
-        const shadowPowers = this.items.filter( x=> x.system.type == "power") as Power[];
+        const shadowPowers = this.items.filter( x=> x.isPower() ) as Power[];
         return compPowers.concat(shadowPowers);
       }
       default:
