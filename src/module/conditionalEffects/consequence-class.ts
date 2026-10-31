@@ -281,7 +281,7 @@ export class ConsequenceC<C extends NonDeprecatedConsequence = NonDeprecatedCons
     ) {
       const tag = this.addedCreatureTags;
       const tagstr = tag instanceof PersonaItem ? tag.name : tag;
-      return `Illegal talent granted ${tagstr} on ${(source as PersonaItem)?.type}`;
+      return `Illegal Tag ${tag instanceof PersonaItem ? tag.name : tag} granted ${tagstr} on ${(source as PersonaItem)?.type}`;
     }
     return null;
   }
@@ -295,7 +295,7 @@ export class ConsequenceC<C extends NonDeprecatedConsequence = NonDeprecatedCons
     if (parent.isAura ||
       (source && source instanceof PersonaItem && bannedTypes.includes(source.type) && !this.grantedPower.hasTag("navigator", null))
     ) {
-      return `Illegal talent granted ${this.grantedPower.name} on ${(source as PersonaItem)?.type}`;
+      return `Illegal power granted ${this.grantedPower.name} on ${(source as PersonaItem)?.type}`;
     }
     return null;
   }

@@ -3077,7 +3077,9 @@ get shadowEnergyGain() : number {
   const situation : Situation = {
     user: this.accessor,
   };
-  return 3 + this.persona().getBonuses("energy-per-turn").total(situation);
+  const persona = this.persona();
+  const mult = persona.getBonuses("energy-gained-multiplier").total(situation, "percentage") ?? 1;
+  return mult * (3 + this.persona().getBonuses("energy-per-turn").total(situation));
 }
 
 despairMPDamage(this: PC | NPCAlly) : number {
