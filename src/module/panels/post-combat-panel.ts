@@ -19,7 +19,7 @@ export class PostCombatPanel extends PersonaPanel {
   }
 
   override get templatePath(): U<string> {
-    return undefined;
+    return "systems/persona/parts/room-modifiers-list.hbs";
   }
 
   protected override buttonConfig() : SidePanel.ButtonConfig[] {

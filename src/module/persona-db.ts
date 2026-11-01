@@ -629,10 +629,6 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
 
   classes(): readonly CClass[] {
     return this.permanentCaches.classes.value;
-    // if (!this.#cache.classes) {
-    //   this.#cache.classes = this.allItems().filter(item=> item.isCharacterClass());
-    // }
-    // return this.#cache.classes;
   }
 
   private _classes(): readonly CClass[] {

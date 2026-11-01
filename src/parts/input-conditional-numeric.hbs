@@ -80,7 +80,7 @@
 </select>
 {{/if}}
 
-{{#if (eq cond.comparisonTarget "health-percentage")}}
+{{#if (eqAny cond.comparisonTarget "health-percentage" "magic-percentage")}}
 <select name="{{strcat namePrefix 'conditionTarget'}}">
 	{{selectOptions POWERSTUFF.CONDITION_TARGETS localize=true selected=cond.conditionTarget}}
 </select>

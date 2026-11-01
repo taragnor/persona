@@ -991,6 +991,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     return true;
   }
 
+  override async nextTurn() {
+    return await super.nextTurn();
+  }
+
   async checkFollowUpAction(attacker: PToken, activationRoll: number ) {
     const status = attacker.actor.effects
       .find( eff=> eff.statuses.has("bonus-action"));
