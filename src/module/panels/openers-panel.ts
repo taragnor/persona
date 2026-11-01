@@ -43,8 +43,7 @@ export class OpenerPanel extends SubPanel {
 
   protected async _tacticalView() {
     await CombatPanel.instance.activate();
-    await CombatPanel.instance.setMode("tactical");
-    await CombatPanel.instance.setTacticalTarget(null);
+    await CombatPanel.instance.setMode("tactical", undefined );
   }
 
   override async updatePanel() {

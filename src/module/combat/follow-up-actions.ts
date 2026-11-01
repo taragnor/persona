@@ -35,7 +35,8 @@ export class FollowUpManager {
     const list = this.usableFollowUpsList(combatant, activationRoll);
     // await CombatPanel.instance.setFollowUpChoices(combatant, list);
     await this.panel.setFollowUps(list, activationRoll);
-    await CombatPanel.instance.setTarget(token);
+    await CombatPanel.instance.setMode("main", token);
+    // await CombatPanel.instance.setTarget(token);
     await SidePanelManager.push(this.panel);
     await this.panel.updatePanel();
     if (PersonaSettings.get("followUpToChat") && list.length > 0) {
@@ -292,7 +293,7 @@ export class FollowUpManager {
       if (teammate.isOwner) {
         await this.panel.pop();
         await this.prepareToActOnTeammateAction(teammate.actor, comb.actor);
-        await CombatPanel.instance.setMode("main");
+        await CombatPanel.instance.setMode("main", teammate.token );
         return;
       }
       if ( await this.combat?.callOnTeammateForTeamworkMove(teammate, comb.token )) {
@@ -318,25 +319,33 @@ export class FollowUpManager {
   }
 
   async prepareToActOnTeammateAction(actor: ValidAttackers, leader: U<ValidAttackers>) {
-    const status : StatusEffect = {
-      id: "teamwork-shift",
-      duration: {
-        dtype: "instant",
-        anchorHolder: undefined,
+    try {
+      const status : StatusEffect = {
+        id: "teamwork-shift",
+        duration: {
+          dtype: "instant",
+          anchorHolder: undefined,
+        }
+      };
+      if (!leader) {
+        PersonaError.softFail("No leader specified for teamwork request");
+        return;
       }
-    };
-    if (!leader) {
-      PersonaError.softFail("No leader specified for teamwork request");
+      if (!PersonaSettings.debugMode() && leader && actor.isPC() && leader.isPCLike()) {
+        try{
+          await actor.social.addInspiration(leader, -1);
+        } catch { }
+      }
+      await actor.addStatus( status);
+      const msg = `${actor.name} seizes the opportunity for a Teamwork move!`;
+      await PersonaSocial.characterDialog(actor, msg);
+      const leaderT = PersonaCombat.combat?.getCombatantsByActor(leader).at(0);
+      if (leaderT && leaderT?.token) {
+      await CombatPanel.instance.setMode("main",leaderT.token as PToken );
+      }
+    } catch (e) {
+      PersonaError.softFail(e as Error);
     }
-    if (!PersonaSettings.debugMode() && leader && actor.isPC() && leader.isPCLike()) {
-      try{
-        await actor.social.addInspiration(leader, -1);
-      } catch { }
-    }
-    await actor.addStatus( status);
-    const msg = `${actor.name} seizes the opportunity for a Teamwork move!`;
-    await PersonaSocial.characterDialog(actor, msg);
-    await CombatPanel.instance.setMode("main");
   }
 
 

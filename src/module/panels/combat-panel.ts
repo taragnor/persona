@@ -96,8 +96,8 @@ export class CombatPanel extends PersonaPanel {
     if (!combatant  || !combatant.isOwner) {
       return;
     }
-    await this.setMode("main");
-    await this.setTarget(combatant.token);
+    await this.setMode("main", combatant.token);
+    // await this.setTarget(combatant.token);
   }
 
   get allowGMPCControl () {
@@ -183,19 +183,20 @@ export class CombatPanel extends PersonaPanel {
   async selectCombatantIfNeeded(combatant: PersonaCombatant) : Promise<boolean> {
     if (!combatant.isOwner) {return false;}
     if (game.user.isGM && combatant.hasPlayerOwner && !this.allowGMPCControl) {return false;}
-    await this.setTarget(combatant.token);
+    await this.setMode("main", combatant.token);
     return true;
   }
 
-  async setTacticalTarget(token: UN<PToken>) {
+  private async _setTacticalTarget(token: UN<PToken>) {
     if (!PersonaSettings.combatPanel()) {return;}
+    if (token == undefined) {return;}
     if (this.tacticalTarget == token) {return;}
-    if (token == undefined) {
-      this.tacticalTarget = undefined;
-      await this.setMode("overview");
-      await this.updatePanelDeferred();
-      return;
-    }
+    // if (token == undefined) {
+    //   this.tacticalTarget = undefined;
+    //   await this.setMode("overview");
+    //   await this.updatePanelDeferred();
+    //   return;
+    // }
     if (!token.actor.isValidCombatant()) {return;}
     this.tacticalTarget = token;
     await this.updatePanelDeferred();
@@ -213,12 +214,12 @@ export class CombatPanel extends PersonaPanel {
     }
   }
 
-  async setTarget(token: UN<PToken>) {
+  private async _setTarget(token: UN<PToken>) {
     if (!PersonaSettings.combatPanel()) {return;}
     if (this._target == token) {return;}
     if (token == undefined || !token.actor) {
       this._target = undefined;
-      await this.setMode("overview");
+      // await this.setMode("overview");
       return;
     }
     if (token.actor.isPC() && !token.actor.isRealPC()) {
@@ -227,19 +228,19 @@ export class CombatPanel extends PersonaPanel {
     try {
       this._target = token;
       this._selectedPower = this.selectPower();
-      await this.setMode("main");
-      await this.setTacticalTarget(null);
-      const combat = PersonaCombat.combat;
-      if (!combat) {return;}
-      const combatant = combat.getCombatantsByToken(token).at(0);
-      if (!combatant) {
-        PersonaError.softFail(`Can't find combatant for token Id ${token.id} : ${token.name}`);
-        return;
-      }
-      if (combat.combatant == combatant && !combat.openers.hasUsedOpener(combatant)) {
-        await combat.openers.requestOpenerChoice(combatant as PersonaCombatant);
-        return;
-      }
+      // await this.setMode("main");
+      // await this.setTacticalTarget(null);
+      // const combat = PersonaCombat.combat;
+      // if (!combat) {return;}
+      // const combatant = combat.getCombatantsByToken(token).at(0);
+      // if (!combatant) {
+      //   PersonaError.softFail(`Can't find combatant for token Id ${token.id} : ${token.name}`);
+      //   return;
+      // }
+      // if (combat.combatant == combatant && !combat.openers.hasUsedOpener(combatant)) {
+      //   await combat.openers.requestOpenerChoice(combatant as PersonaCombatant);
+      //   return;
+      // }
       await this.updatePanelDeferred();
     } catch (e) {
       if (e instanceof Error) {
@@ -247,6 +248,27 @@ export class CombatPanel extends PersonaPanel {
         return;
       }
     }
+  }
+
+  async _refreshPanelState() {
+    if (this.mode != "main") {return;}
+    const token = this._target;
+    if (!token) {
+      PersonaError.softFail("Combat Panel: Main mode wtih no selected token");
+      return;
+    }
+    const combat = PersonaCombat.combat;
+    if (!combat) {return;}
+    const combatant = combat.getCombatantsByToken(token).at(0);
+    if (!combatant) {
+      PersonaError.softFail(`Can't find combatant for token Id ${token.id} : ${token.name}`);
+      return;
+    }
+    if (combat.combatant == combatant && !combat.openers.hasUsedOpener(combatant)) {
+      await combat.openers.requestOpenerChoice(combatant as PersonaCombatant);
+      return;
+    }
+
   }
 
   private _controlledTemplate() : string {
@@ -339,6 +361,7 @@ export class CombatPanel extends PersonaPanel {
       this.deferUpdate = false;
       return;
     }
+    await this._refreshPanelState();
     await super.updatePanel();
     this.deferUpdate = false;
   }
@@ -364,26 +387,38 @@ export class CombatPanel extends PersonaPanel {
     }
     const combatant = this.combat?.combatant;
     if (combatant && combatant.isOwner) {
-      await this.setMode("main");
-      await this.setTarget(combatant.token);
+      await this.setMode("main", combatant.token);
     } else {
       await this.setMode("overview");
     }
   }
 
-  async setMode( mode: CombatPanel["mode"]) {
+
+  async setMode( mode: "main", target: PToken) : Promise<void>;
+  async setMode( mode: "tactical", tacticalTarget: U<PToken>) :Promise<void>;
+  async setMode( mode: "overview") :Promise<void>;
+  async setMode( mode: CombatPanel["mode"], target ?: PToken): Promise<void>{
     this.mode = mode;
+    await this._setTarget(target);
     switch (mode) {
       case "main":
-        if (this.tacticalTarget) {
-          await this.setTarget(this.tacticalTarget);
-        }
+        // if (this.tacticalTarget) {
+        //   await this.setTarget(this.tacticalTarget);
+        // }
         break;
       case "tactical":
-        this._target = undefined;
+        if (target) {
+          await this._setTacticalTarget(target);
+          break;
+        }
+        if (!target && this._target) {
+          await this._setTacticalTarget(this._target);
+          break;
+        }
+        // this._target = undefined;
         break;
       case "overview": {
-        this._target = undefined;
+        // this._target = undefined;
         this.tacticalTarget = undefined;
         break;
       }
@@ -397,8 +432,8 @@ export class CombatPanel extends PersonaPanel {
     if (this._target != this.combat?.combatant?.token) {return;}
     await lockObject(this, async () => {
       await this.combat?.nextTurn();
-      await sleep (5000);
-    }, {"timeoutMs": 5000});
+      await sleep (3000);
+    }, {"timeoutMs": 3000});
   }
 
   private async _onSelectFollowUp(ev: JQuery.ClickEvent) {
@@ -406,7 +441,9 @@ export class CombatPanel extends PersonaPanel {
     if (!combat) {return;}
     const ret = await combat.followUp.chooseFollowUp(ev);
     if (ret) {
-      await this.setMode("main");
+      if (combat.combatant?.token) {
+        await this.setMode("main", combat.combatant?.token);
+      }
     }
   }
 
@@ -440,7 +477,7 @@ export class CombatPanel extends PersonaPanel {
 
   private async _onTacticalMode(ev?: JQuery.ClickEvent) {
     if (ev) { ev.stopPropagation();}
-    await this.setMode("tactical");
+    await this.setMode("tactical", this._target);
   }
 
   private async _onPersonaModeSwitchButton(ev ?: JQuery.ClickEvent) {
@@ -458,7 +495,7 @@ export class CombatPanel extends PersonaPanel {
         return;
       }
       await actor.personas.switchPersona(filteredPList.at(0)!.source.id);
-      await this.setMode("main");
+      await this.setMode("main", this.target);
       return;
     }
 
@@ -491,11 +528,11 @@ export class CombatPanel extends PersonaPanel {
       return;
     }
     if (target.isOwner) {
-      await this.setMode("main");
+      await this.setMode("main", target.token as PToken);
     } else {
-      await this.setMode("tactical");
+      await this.setMode("tactical", target.token as PToken);
     }
-    await this.setTarget(target.token as PToken);
+    // await this.setTarget(target.token as PToken);
     return;
   }
 
@@ -525,16 +562,24 @@ export class CombatPanel extends PersonaPanel {
   private static initHooks() {
     Hooks.on("controlToken", async (token : Foundry.Token<PersonaActor>, selected: boolean) => {
       if (Metaverse.getPhase() != "combat") {return;}
+      const panel = this.instance;
       if (!selected) {
-        await this.instance.setTarget(null);
-        return;}
+        if (panel.mode == "main") {
+          await panel.setMode("overview");
+        }
+        // await this.instance.setTarget(null);
+        return;
+      }
       const actor = token?.document?.actor;
       const combat = game.combat as U<PersonaCombat>;
       if (!combat || combat.isSocial) {return;}
       if (!actor) {return;}
-      if (actor.isValidCombatant()) {
-        await this.instance.setTarget(token.document as PToken);
+      if (actor.isValidCombatant() && actor.isOwner) {
+        await panel.setMode("main", token.document as PToken);
+        // await this.instance.setTarget(token.document as PToken);
+        return;
       }
+      PersonaError.softFail("Selected non-owned token??!");
     });
 
     Hooks.on("deleteCombat", (_combat) => {
@@ -542,7 +587,7 @@ export class CombatPanel extends PersonaPanel {
     });
 
     Hooks.on("canvasInit", () => {
-      void this.instance.setTarget(null);
+      void this.instance.setMode("overview");
     });
 
     Hooks.on("updateActor", (actor) => {
@@ -571,7 +616,8 @@ export class CombatPanel extends PersonaPanel {
       if (this.instance.mode != "tactical") {return;}
       const panel = this.instance;
       if (isSelecting) {
-        void panel.setTacticalTarget(token.document as PToken);
+        void panel.setMode("tactical", token.document as PToken);
+        // void panel.setTacticalTarget(token.document as PToken);
       }
     });
 

@@ -25,8 +25,7 @@ export class PersonaTokenObject extends CONFIG.Token.objectClass {
     const token = PersonaCombat.combat?.getCombatantsByActor(actor).at(0)?.token;
     if (!token) {return;}
     await CombatPanel.instance.activate();
-    await CombatPanel.instance.setMode("tactical");
-    await CombatPanel.instance.setTacticalTarget(token as PToken);
+    await CombatPanel.instance.setMode("tactical", token as PToken);
   }
 
 }

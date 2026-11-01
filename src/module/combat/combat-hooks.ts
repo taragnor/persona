@@ -17,7 +17,7 @@ export class CombatHooks {
       const prevActor = combat?.combatant?.actor;
       if (prevActor && (diffObject?.direction ?? 0) > 0) {
         if (combat.combatant) {
-          await combat.endTurn(combat.combatant);
+          await combat.endTurn();
         }
       }
     });

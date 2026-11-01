@@ -469,7 +469,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       if (comb != combatant && comb.actor && comb.actor.sheet._state >= 0)
       {comb.actor.sheet.close();}
     }
-    void CombatPanel.instance.setTarget(combatant.token);
+    void this.panel.setMode("main", combatant.token);
   }
 
   playerAlert( combatant: Combatant<PersonaActor>) : boolean {
@@ -499,6 +499,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   private turnTimer(combatant: Combatant<PersonaActor>) {
+    //This is always run by the GM
+    if (!game.user.isGM) {
+      PersonaError.softFail("turnTimer being run by a player");
+    }
     if (this.isSocial) {return;}
     const controller = this.getControllerUser(combatant);
     if (controller == game.user || !controller) {return;}
@@ -515,6 +519,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   private turnTimer_off() {
+    if (!game.user.isGM) {
+      PersonaError.softFail("turnTimer_off being run by a player");
+    }
     const idleDetector = PersonaIdleDetector.gmDetector;
     if (!idleDetector) {return;}
     this.hourglass(false);
@@ -606,8 +613,8 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
     const actor = combatant.actor;
     if (!game.user.isGM && actor.isOwner) {
+      await this.panel.setMode("main", combatant.token);
       await this.panel.activate(true);
-      await this.panel.setTarget(combatant.token);
     }
     if (!game.user.isGM) {return;}
     await this.clearInterruptCombatant();
@@ -682,16 +689,18 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
 
   async setInterruptCombatant(comb: Combatant<ValidAttackers> | ValidAttackers): Promise<void> {
     if (comb instanceof PersonaActor) {
-      const cTest= this.getCombatantsByActor(comb).at(0);
+      const cTest = this.getCombatantsByActor(comb).at(0);
       if (cTest) {comb = cTest;}
     }
-    if (comb instanceof Combatant) {
-      await this.setFlag("persona", "interruptCombatant", comb.id);
-      await comb.actor?.refreshActions(1);
-    } else {
+    if (!(comb instanceof Combatant)) {
       Debug (comb);
       PersonaError.softFail("Non combatant passed to setInterruptCombatant");
+      return;
     }
+    if (comb == this.combatant) { return; }
+    await this.setFlag("persona", "interruptCombatant", comb.id);
+    this.onCombatantSwitch();
+    await comb.actor?.refreshActions(1);
   }
 
   interruptCombatant() : U<PersonaCombatant> {
@@ -879,11 +888,27 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
   }
 
-  async endTurn(combatant: Combatant<ValidAttackers>) {
+  /** a universal function for combatant switching */
+  onCombatantSwitch() {
     this.disableHeaderFlash();
+    if (!game.user.isGM) {return;}
+    //GM side code
+    const targets= game.users
+      .filter(x=> x.active && !x.isGM)
+      .map( x=> x.id);
+    PersonaSockets.simpleSend("ON_COMBATANT_SWITCH", {}, targets);
+  }
+
+  async endTurn() {
+    //this ignores the interrupt combatant
+    const combatant = super.combatant;
+    if (!combatant) {return;}
+    if (!game.user.isGM) {
+      PersonaError.softFail("Player runing endTurn Fucntion");
+    }
+    this.onCombatantSwitch();
     const actor = combatant.actor;
-    if (!actor) {return;}
-    if (!actor.isOwner) {return;}
+    if (!actor || !actor.isOwner) {return;}
     if (this.isSocial) {
       if (!actor.isPC()) {return;}
       await PersonaSocial.endSocialTurn(actor);
@@ -992,8 +1017,21 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   override async nextTurn() {
+    //need to pass this off to the GM via sockets I think
+    if (!game.user.isGM) {
+      const gm = game.users.find(x => x.isGM && x.active)?.id;
+      if (!gm) {
+        throw new PersonaError("No GM Connected");
+      }
+      await PersonaSockets.verifiedSend("NEXT_TURN_REQUEST", {}, gm);
+      await sleep(1000);
+      return this;
+    }
     return await super.nextTurn();
   }
+
+
+
 
   async checkFollowUpAction(attacker: PToken, activationRoll: number ) {
     const status = attacker.actor.effects
@@ -2285,4 +2323,22 @@ const COMBAT_OUTCOME_LIST = [
 ] as const;
 
 export const COMBAT_OUTCOME = HTMLTools.createLocalizationObject(COMBAT_OUTCOME_LIST, "persona.combat.outcome");
+
+
+declare global {
+  interface SocketMessage {
+    "NEXT_TURN_REQUEST": object;
+    /**this is sent to players to clear Flashing text */
+      "ON_NEXT_TURN": object;
+  }
+
+}
+
+Hooks.on("socketsReady", (m) => {
+  if (game.user.isGM) {
+  m.setHandler("NEXT_TURN_REQUEST", () => PersonaCombat.combat?.nextTurn());
+  }
+  m.setHandler("ON_COMBATANT_SWITCH", () => PersonaCombat.combat?.onCombatantSwitch());
+});
+
 
