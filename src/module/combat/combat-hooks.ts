@@ -15,13 +15,6 @@ export class CombatHooks {
   static init() {
 
     Hooks.on("updateCombat" , async (combat: PersonaCombat, changes: Record<string, unknown>, diffObject: {direction?: number}) =>  {
-      // if (changes.turn != undefined && changes?.turn != combat?._source?.turn) {
-      //   console.log(`Reversion Detected (update precheck)! source ${combat._source.turn as string}, real value: ${changes.turn as string}`);
-      // }
-
-      // if (changes.turn != undefined) {
-      //   console.log(`updateCombat Turn: ${changes.turn as string}`);
-      // }
       if (
         (changes.turn == undefined
           && changes.round == undefined)
@@ -55,7 +48,7 @@ export class CombatHooks {
         }
       }
       if (changes.turn != undefined && changes?.turn != combat?._source?.turn) {
-        console.log(`Reversion Detected! source ${combat._source.turn as string}, real value: ${changes.turn as string}`);
+        PersonaError.softFail(`Reversion Detected! source ${combat._source.turn as string}, real value: ${changes.turn as string}`);
       }
     });
 

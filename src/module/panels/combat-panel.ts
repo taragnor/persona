@@ -191,12 +191,6 @@ export class CombatPanel extends PersonaPanel {
     if (!PersonaSettings.combatPanel()) {return;}
     if (token == undefined) {return;}
     if (this.tacticalTarget == token) {return;}
-    // if (token == undefined) {
-    //   this.tacticalTarget = undefined;
-    //   await this.setMode("overview");
-    //   await this.updatePanelDeferred();
-    //   return;
-    // }
     if (!token.actor.isValidCombatant()) {return;}
     this.tacticalTarget = token;
     await this.updatePanelDeferred();
@@ -219,7 +213,6 @@ export class CombatPanel extends PersonaPanel {
     if (this._target == token) {return;}
     if (token == undefined || !token.actor) {
       this._target = undefined;
-      // await this.setMode("overview");
       return;
     }
     if (token.actor.isPC() && !token.actor.isRealPC()) {
@@ -228,19 +221,6 @@ export class CombatPanel extends PersonaPanel {
     try {
       this._target = token;
       this._selectedPower = this.selectPower();
-      // await this.setMode("main");
-      // await this.setTacticalTarget(null);
-      // const combat = PersonaCombat.combat;
-      // if (!combat) {return;}
-      // const combatant = combat.getCombatantsByToken(token).at(0);
-      // if (!combatant) {
-      //   PersonaError.softFail(`Can't find combatant for token Id ${token.id} : ${token.name}`);
-      //   return;
-      // }
-      // if (combat.combatant == combatant && !combat.openers.hasUsedOpener(combatant)) {
-      //   await combat.openers.requestOpenerChoice(combatant as PersonaCombatant);
-      //   return;
-      // }
       await this.updatePanelDeferred();
     } catch (e) {
       if (e instanceof Error) {
@@ -251,7 +231,6 @@ export class CombatPanel extends PersonaPanel {
   }
 
   async _refreshPanelState() {
-    console.log(`Combat Panel (turn): ${this.combat?.turn}`);
     if (this.mode != "main") {return;}
     const token = this._target;
     if (!token) {

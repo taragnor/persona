@@ -676,7 +676,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (!actor.hasPlayerOwner ||
       !actor.ownersAreAFK()
     ) {return "";}
-    return `<span class="combat-away"> (Away)</span>`;
+    return `<span class="combat-away"> (Away) </span>`;
   }
 
   override get combatant() : U<PersonaCombatant> {
