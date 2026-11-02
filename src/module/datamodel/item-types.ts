@@ -210,6 +210,7 @@ class PowerSchema extends foundry.abstract.TypeDataModel {
     return ret;
   }
 
+
   static override migrateData(data: any)  {
     const itemData = data as (Power["system"]);
     //@ts-expect-error will is no longer a valid choice
@@ -217,10 +218,17 @@ class PowerSchema extends foundry.abstract.TypeDataModel {
       itemData.defense = "ail";
     }
 
+    const conditionFields = ["validTargetConditions", "openerConditions", "teamworkConditions"] as const;
+    for (const field of conditionFields) {
+      if (itemData[field]) {
+      itemData[field] = ConditionalEffectDM.migrateConditions(itemData[field]);
+      }
+    }
     if (itemData?.ailmentChance =="always" && itemData?.damageLevel == "none") {
       itemData.ailmentChance = "high";
       itemData.defense = "ail";
     }
+
     return data;
   }
 }
@@ -245,8 +253,16 @@ class ConsumableSchema extends foundry.abstract.TypeDataModel {
     if (data.defense == "will") {
       data.defense = "ail";
     }
+    const conditionFields = ["validTargetConditions", "openerConditions", "teamworkConditions"] as const;
+    for (const field of conditionFields) {
+      if (data[field]) {
+      data[field] = ConditionalEffectDM.migrateConditions(data[field]);
+      }
+    }
+
     return data;
   }
+
 }
 
 

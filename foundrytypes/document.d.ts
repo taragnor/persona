@@ -40,7 +40,7 @@ namespace Foundry {
 		 prepareEmbeddedDocuments(): void;
 		 testUserPermission(user: FoundryUser, permissionLevel: keyof DOCUMENT_OWNERSHIP_LEVELS, options: {exact?: boolean} = {}): boolean;
 		 migrateSystemData(sourceMaybe?: unknown): unknown;
-		 updateSource(updateData: Record<string, any>): unknown;
+		 updateSource(updateData: Record<string, any>, options ?: unknown): unknown;
 		 get schema() : SchemaField<Record<string, unknown>>;
 		 get collections(): Record<string, unknown>;
 		 get folder(): Folder;

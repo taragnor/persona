@@ -1185,7 +1185,7 @@ export function resolveActorIdOrTarot (targetIdOrTarot: PersonaActor["id"] | Tar
 
 function getSubjects<K extends string, T extends Record<K, ConditionTarget>>( cond: T, situation: Situation, field : K, ownershipInfo: EffectOwnershipData) : readonly (PToken | ValidAttackers | NPC) []{
   if (!(field in cond)) {
-    Debug(`${field} not present in condition`, cond, situation, field );
+    // Debug(`${field} not present in condition`, cond, situation, field );
     return [];
   }
   const condTarget = cond[field];

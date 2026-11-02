@@ -43,16 +43,18 @@ export class OpenerManager {
     }
   }
 
-  async storeOpenerChatMsg(msgId: U<ChatMessage["id"]>) {
+  async storeOpenerChatMsg(msgId: U<ChatMessage["id"]>, combatant: Combatant) {
+    //TODO: change this to store on combatant, mgiht be cause of odd turn rebound
     if (!msgId) {
-      await this.combat.unsetFlag("persona", OpenerManager.OPENING_CHAT_NAME);
+      await combatant.unsetFlag("persona", OpenerManager.OPENING_CHAT_NAME);
       return;
     }
-    await this.combat.setFlag("persona", OpenerManager.OPENING_CHAT_NAME, msgId);
+    await combatant.setFlag("persona", OpenerManager.OPENING_CHAT_NAME, msgId);
   }
 
   get chatMessage() : U<ChatMessage> {
-    const msgId= this.combat.getFlag<ChatMessage["id"]>("persona", OpenerManager.OPENING_CHAT_NAME);
+    const combatant = this.combat.combatant;
+    const msgId = combatant?.getFlag<ChatMessage["id"]>("persona", OpenerManager.OPENING_CHAT_NAME);
     if (!msgId) {return undefined;}
     return game.messages.get(msgId);
   }
@@ -107,7 +109,7 @@ export class OpenerManager {
     // }
     await combatant.unsetFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME);
     // await this.combat.unsetFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME);
-    await this.storeOpenerChatMsg(undefined);
+    await this.storeOpenerChatMsg(undefined, combatant);
   }
 
   getOpenerChoices()  : readonly OpenerOptionsGroups[] {
@@ -352,7 +354,6 @@ export class OpenerManager {
     return {group, option};
   }
 
-
   async requestOpenerChoice(comb = this.combat.combatant) {
     if (!comb) { return; }
     if (comb != this.combat.combatant) {
@@ -545,6 +546,9 @@ export class OpenerManager {
     if (combatant != this.combat.combatant) {
       if (suppressOutOfTurnMsg || PersonaSettings.debugMode()) {return;}
       PersonaError.softFail(`trying to update opener Used for ${combatant.name} to ${state} when it is not its turn`);
+      if (PersonaSettings.debugMode()) {
+        debugger;
+      }
       return;
     }
     await combatant.setFlag("persona", "openerUsed", state);

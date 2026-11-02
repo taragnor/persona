@@ -13,16 +13,15 @@ import {FinalizedCombatResult} from "./finalized-combat-result.js";
 export class CombatHooks {
 
   static init() {
-    Hooks.on("preUpdateCombat" , async (combat: PersonaCombat, _changes: Record<string, unknown>, diffObject: {direction?: number}) =>  {
-      const prevActor = combat?.combatant?.actor;
-      if (prevActor && (diffObject?.direction ?? 0) > 0) {
-        if (combat.combatant) {
-          await combat.endTurn();
-        }
-      }
-    });
 
     Hooks.on("updateCombat" , async (combat: PersonaCombat, changes: Record<string, unknown>, diffObject: {direction?: number}) =>  {
+      // if (changes.turn != undefined && changes?.turn != combat?._source?.turn) {
+      //   console.log(`Reversion Detected (update precheck)! source ${combat._source.turn as string}, real value: ${changes.turn as string}`);
+      // }
+
+      // if (changes.turn != undefined) {
+      //   console.log(`updateCombat Turn: ${changes.turn as string}`);
+      // }
       if (
         (changes.turn == undefined
           && changes.round == undefined)
@@ -39,11 +38,6 @@ export class CombatHooks {
             await combat.onNewRound();
           }
         }
-        if (diffObject.direction < 0 && game.user.isGM) {
-          if (!combat.isSocial) {
-            await combat.decEscalationDie();
-          }
-        }
       }
       if (diffObject.direction && diffObject.direction != 0) {
         const currentActor = combat?.combatant?.actor;
@@ -54,15 +48,19 @@ export class CombatHooks {
             }
           } else {
             if (combat.combatant) {
+              combat._debug_turn = changes.turn as number;
               await combat.startCombatantTurn();
             }
           }
         }
       }
+      if (changes.turn != undefined && changes?.turn != combat?._source?.turn) {
+        console.log(`Reversion Detected! source ${combat._source.turn as string}, real value: ${changes.turn as string}`);
+      }
     });
 
-    Hooks.on("updateCombat", async (combat: PersonaCombat, diff) => {
-      await combat.openers.onUpdateCombat(diff as FlagChangeDiffObject );
+    Hooks.on("updateCombat", (combat: PersonaCombat, diff) => {
+      void combat.openers.onUpdateCombat(diff as FlagChangeDiffObject );
     });
 
     Hooks.on("combatStart", async (combat: PersonaCombat) => {

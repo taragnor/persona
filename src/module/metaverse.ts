@@ -570,7 +570,8 @@ export class Metaverse {
         });
       const msg = "Had to resort to general scene scan to find region" as const;
       if (PersonaSettings.debugMode()) {
-        ui.notifications.warn(msg);
+        // ui.notifications.warn(msg);
+        console.warn(msg);
       } else {
         console.warn(msg);
       }

@@ -67,6 +67,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   followUp: FollowUpManager;
   summonNumber= 0;
   hourglass_expire = false;
+  _debug_turn = -1;
 
   constructor (...args: unknown[]) {
     super(...args);
@@ -663,7 +664,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       sound: rolls.length + baseRolls.length > 0 ? CONFIG.sounds.dice : undefined
     };
     const msg = await ChatMessage.create(messageData, {});
-    await this.openers.storeOpenerChatMsg(msg.id);
+    await this.openers.storeOpenerChatMsg(msg.id, combatant);
     const actorOwner = actor.getPrimaryPlayerOwner();
     if (actorOwner) {
       await sleep(PersonaCombat.WAIT_FOR_FOUNRY_DELAY);
@@ -718,7 +719,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   async clearInterruptCombatant() : Promise<void> {
-    await this.unsetFlag("persona", "interruptCombatant");
+    if (this.getFlag("persona", "interruptCombatant") != undefined) {
+      await this.unsetFlag("persona", "interruptCombatant");
+    }
   }
 
   static addOpeningActionListeners(elem: JQuery) : void {
@@ -907,6 +910,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       PersonaError.softFail("Player runing endTurn Fucntion");
     }
     this.onCombatantSwitch();
+    console.log(`Ending ${combatant.name}'s turn`);
     const actor = combatant.actor;
     if (!actor || !actor.isOwner) {return;}
     if (this.isSocial) {
@@ -1027,7 +1031,12 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       await sleep(1000);
       return this;
     }
-    return await super.nextTurn();
+    await this.clearInterruptCombatant();
+    const oldcomb = this.combatant;
+    await this.endTurn();
+    const ret = await super.nextTurn();
+    console.log(`Combatant Switch ${oldcomb?.name} to ${this.combatant?.name} (${super.combatant?.name})`);
+    return ret;
   }
 
 
@@ -1592,11 +1601,11 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   async incEscalationDie() : Promise<void> {
-    await this.setEscalationDie(Math.min(this.getEscalationDie() +1, 6));
+    // await this.setEscalationDie(Math.min(this.getEscalationDie() +1, 6));
   }
 
   async decEscalationDie() : Promise<void> {
-    await  this.setEscalationDie(Math.max(this.getEscalationDie() - 1, 0));
+    // await  this.setEscalationDie(Math.max(this.getEscalationDie() - 1, 0));
   }
 
   async setEscalationDie(val: number) : Promise<void> {

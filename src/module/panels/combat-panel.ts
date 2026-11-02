@@ -251,6 +251,7 @@ export class CombatPanel extends PersonaPanel {
   }
 
   async _refreshPanelState() {
+    console.log(`Combat Panel (turn): ${this.combat?.turn}`);
     if (this.mode != "main") {return;}
     const token = this._target;
     if (!token) {

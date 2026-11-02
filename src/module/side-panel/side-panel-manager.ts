@@ -125,25 +125,26 @@ export class SidePanelManager {
     const timeDiff = time - stats.lastTimeRendered;
     if (stats.lastRendered != sidePanel) {
       this.debug_resetRenderingStats(sidePanel, time);
-      console.log(`rendering new ${sidePanel?.panelName ?? "No Panel given"}`);
+      console.debug(`rendering new ${sidePanel?.panelName ?? "No Panel given"}`);
       return;
     }
     if (timeDiff > 750) {
       this.debug_resetRenderingStats(sidePanel, time);
-      console.log(`rendering ${sidePanel?.panelName ?? "No Panel given"}`);
+      console.debug(`rendering ${sidePanel?.panelName ?? "No Panel given"}`);
       return;
     }
     stats.amountRendered += 1;
     stats.lastTimeRendered =  time;
     if (stats.amountRendered <= 3)  {
-      console.log(`rendering ${sidePanel?.panelName ?? "No Panel given"}`);
+      console.debug(`rendering ${sidePanel?.panelName ?? "No Panel given"}`);
       return;
     }
     console.warn(`possibly excessive rendering (count: ${stats.amountRendered}) : ${sidePanel?.panelName ?? "No Panel given"}`);
   }
 
   static debugMode() : boolean {
-    return PersonaSettings.debugMode();
+    return false;
+    // return PersonaSettings.debugMode();
   }
 
   static async renderPanel(sidePanel: SidePanel) {
