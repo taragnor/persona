@@ -1032,10 +1032,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       return this;
     }
     await this.clearInterruptCombatant();
-    const oldcomb = this.combatant;
+    // const oldcomb = this.combatant;
     await this.endTurn();
     const ret = await super.nextTurn();
-    console.log(`Combatant Switch ${oldcomb?.name} to ${this.combatant?.name} (${super.combatant?.name})`);
+    // console.log(`Combatant Switch ${oldcomb?.name} to ${this.combatant?.name} (${super.combatant?.name})`);
     return ret;
   }
 

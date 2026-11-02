@@ -382,9 +382,6 @@ export class CombatPanel extends PersonaPanel {
     await this._setTarget(target);
     switch (mode) {
       case "main":
-        // if (this.tacticalTarget) {
-        //   await this.setTarget(this.tacticalTarget);
-        // }
         break;
       case "tactical":
         if (target) {
@@ -395,10 +392,8 @@ export class CombatPanel extends PersonaPanel {
           await this._setTacticalTarget(this._target);
           break;
         }
-        // this._target = undefined;
         break;
       case "overview": {
-        // this._target = undefined;
         this.tacticalTarget = undefined;
         break;
       }
