@@ -1039,9 +1039,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     return ret;
   }
 
-
-
-
   async checkFollowUpAction(attacker: PToken, activationRoll: number ) {
     const status = attacker.actor.effects
       .find( eff=> eff.statuses.has("bonus-action"));
@@ -1084,7 +1081,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
     await PersonaCombat.combat?.followUp.prepareToActOnTeammateAction(yourChar, leader );
   }
-
 
   async displayActionsRemaining(combatant: PersonaCombatant) : Promise<ChatMessage> {
     const token = combatant?.token;
@@ -2087,67 +2083,67 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     return this;
   }
 
-  async generateInitRollMessage<R extends Roll>(rolls: {combatant: Combatant, roll: R}[], messageOptions: Foundry.MessageOptions = {}): Promise<ChatMessage<R>> {
-    const rollTransformer = function (roll: Roll) {
-      const total = roll.total;
-      if (total <= 0) {return 'last';}
-      else {return Math.round(total);}
-    };
-    const rolltxt = rolls
-    .sort( (a, b) => b.roll.total - a.roll.total)
-    .map(({roll, combatant}) => `<div class="init-roll"> ${combatant.name}: ${rollTransformer(roll)} </div>`)
-    .join('');
-    const html = `<h3 class="init-rolls"> Initiative Rolls </h3> ${rolltxt}`;
-    const chatMessage: MessageData<R> = {
-      speaker: {alias: 'Combat Start'},
-      content: html,
-      rolls: rolls.map(x=> x.roll),
-      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
-    };
-    return await ChatMessage.create(chatMessage, messageOptions);
-  }
+async generateInitRollMessage<R extends Roll>(rolls: {combatant: Combatant, roll: R}[], messageOptions: Foundry.MessageOptions = {}): Promise<ChatMessage<R>> {
+  const rollTransformer = function (roll: Roll) {
+    const total = roll.total;
+    if (total <= 0) {return 'last';}
+    else {return Math.round(total);}
+  };
+  const rolltxt = rolls
+  .sort( (a, b) => b.roll.total - a.roll.total)
+  .map(({roll, combatant}) => `<div class="init-roll"> ${combatant.name}: ${rollTransformer(roll)} </div>`)
+  .join('');
+  const html = `<h3 class="init-rolls"> Initiative Rolls </h3> ${rolltxt}`;
+  const chatMessage: MessageData<R> = {
+    speaker: {alias: 'Combat Start'},
+    content: html,
+    rolls: rolls.map(x=> x.roll),
+    style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+  };
+  return await ChatMessage.create(chatMessage, messageOptions);
+}
 
-  async markTokenDefeated(target: PToken) : Promise<boolean> {
-    if (target.actor.isShadow()) {
-      const shadow = this.findCombatant(target);
-      if (shadow) {
-        if (!shadow.defeated) {
-          try {
-            await shadow.update( {defeated: true});
-            return true;
-          } catch (e) {
-            console.error(e);
-          }
+async markTokenDefeated(target: PToken) : Promise<boolean> {
+  if (target.actor.isShadow()) {
+    const shadow = this.findCombatant(target);
+    if (shadow) {
+      if (!shadow.defeated) {
+        try {
+          await shadow.update( {defeated: true});
+          return true;
+        } catch (e) {
+          console.error(e);
         }
       }
     }
-    return false;
   }
+  return false;
+}
 
-  static get instance() : U<PersonaCombat> {
-    if (game.combat) {
-      return game.combat as PersonaCombat;
-    }
-    return undefined;
+static get instance() : U<PersonaCombat> {
+  if (game.combat) {
+    return game.combat as PersonaCombat;
   }
+  return undefined;
+}
 
-  private static getSimulationTargets(attacker: PToken) : PToken[] {
-    const scene = CombatScene.scene;
-    if (attacker.actor.isShadow()) {
-      const PCTokens= scene.tokens.filter( (tok: PToken)=> tok.actor != undefined && !tok.hidden && tok.actor.isPCLike()) as PToken[];
-      return PCTokens;
-    }
-    if (attacker.actor.isPCLike()) {
-      const combat = PersonaCombat.combat;
-      if (!combat) {return [];}
-      const combatant = combat.getCombatantsByToken(attacker).at(0);
-      if (!combatant) {return [];}
-      return combat.getFoes(combatant)
-        .map( comb => comb.token)
-        .filter( token => (token.actor.persona()?.effectiveScanLevel ?? 0) >= 2 );
-    }
-    return [];
+private static getSimulationTargets(attacker: PToken) : PToken[] {
+  const scene = CombatScene.scene;
+  if (attacker.actor.isShadow()) {
+    const PCTokens= scene.tokens.filter( (tok: PToken)=> tok.actor != undefined && !tok.hidden && tok.actor.isPCLike()) as PToken[];
+    return PCTokens;
   }
+  if (attacker.actor.isPCLike()) {
+    const combat = PersonaCombat.combat;
+    if (!combat) {return [];}
+    const combatant = combat.getCombatantsByToken(attacker).at(0);
+    if (!combatant) {return [];}
+    return combat.getFoes(combatant)
+      .map( comb => comb.token)
+      .filter( token => (token.actor.persona()?.effectiveScanLevel ?? 0) >= 2 );
+  }
+  return [];
+}
 
 static async testPowerVersusFoes(attacker: PToken, power: Usable) :Promise<string[]> {
   const processor = this.instance?.combatEngine ?? new CombatEngine(undefined);
@@ -2338,14 +2334,14 @@ declare global {
   interface SocketMessage {
     "NEXT_TURN_REQUEST": object;
     /**this is sent to players to clear Flashing text */
-      "ON_NEXT_TURN": object;
+    "ON_NEXT_TURN": object;
   }
 
 }
 
 Hooks.on("socketsReady", (m) => {
   if (game.user.isGM) {
-  m.setHandler("NEXT_TURN_REQUEST", () => PersonaCombat.combat?.nextTurn());
+    m.setHandler("NEXT_TURN_REQUEST", () => PersonaCombat.combat?.nextTurn());
   }
   m.setHandler("ON_COMBATANT_SWITCH", () => PersonaCombat.combat?.onCombatantSwitch());
 });
