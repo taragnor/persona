@@ -1,4 +1,3 @@
-import {PersonaSettings} from "../../config/persona-settings.js";
 import { SidePanel } from "./side-panel.js";
 
 export class SidePanelManager {
@@ -144,7 +143,6 @@ export class SidePanelManager {
 
   static debugMode() : boolean {
     return false;
-    // return PersonaSettings.debugMode();
   }
 
   static async renderPanel(sidePanel: SidePanel) {

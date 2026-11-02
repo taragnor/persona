@@ -546,9 +546,6 @@ export class OpenerManager {
     if (combatant != this.combat.combatant) {
       if (suppressOutOfTurnMsg || PersonaSettings.debugMode()) {return;}
       PersonaError.softFail(`trying to update opener Used for ${combatant.name} to ${state} when it is not its turn`);
-      if (PersonaSettings.debugMode()) {
-        debugger;
-      }
       return;
     }
     await combatant.setFlag("persona", "openerUsed", state);
