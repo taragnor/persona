@@ -17,10 +17,8 @@ export class OpenerManager {
   combat: PersonaCombat;
   openerSaves: OpenerSaves;
   static panel = new OpenerPanel();
+
   static OPENER_MSG_ID_FLAG = "openerMsgId" as const;
-
-  // static OPENING_ACTION_COMBATANT_ID_FLAG = "openerCombatantId" as const;
-
   static OPENING_ACTION_FLAG_NAME = "openingActionData" as const;
   static OPENING_CHAT_NAME = "openerChatMsgId" as const;
 
@@ -549,8 +547,6 @@ export class OpenerManager {
       return;
     }
     await combatant.setFlag("persona", "openerUsed", state);
-    // mostly for error purposes not going to set this
-    // await this.clearOpenerChoices(combatant);
   }
 
 }

@@ -655,7 +655,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
     const speaker = {alias: 'Combat Turn Start'};
     startTurnMsg = startTurnMsg
-      .filter(txt=> txt.length > 0);
+      .filter(txt => txt.length > 0);
     const messageData = {
       speaker: speaker,
       content: startTurnMsg.join('<br>'),
@@ -668,14 +668,14 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     const actorOwner = actor.getPrimaryPlayerOwner();
     if (actorOwner) {
       await sleep(PersonaCombat.WAIT_FOR_FOUNRY_DELAY);
-      await msg.update({'author': actorOwner});
+      await msg.update({ 'author' : actorOwner });
     }
   }
 
   ownerAwayCheckMsg(actor: ValidAttackers) : string {
-    if (!actor.hasPlayerOwner ||
-      !actor.ownersAreAFK()
-    ) {return "";}
+    if (!actor.hasPlayerOwner || !actor.ownersAreAFK()) {
+      return "";
+    }
     return `<span class="combat-away"> (Away) </span>`;
   }
 
