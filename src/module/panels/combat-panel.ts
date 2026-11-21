@@ -379,6 +379,7 @@ export class CombatPanel extends PersonaPanel {
   async setMode( mode: "tactical", tacticalTarget: U<PToken>) :Promise<void>;
   async setMode( mode: "overview") :Promise<void>;
   async setMode( mode: CombatPanel["mode"], target ?: PToken): Promise<void>{
+    await PersonaDB.waitUntilLoaded();
     this.mode = mode;
     await this._setTarget(target);
     switch (mode) {
