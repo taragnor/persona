@@ -218,6 +218,7 @@ export class CombatPanel extends PersonaPanel {
     if (token.actor.isPC() && !token.actor.isRealPC()) {
       return;
     }
+    if (!token.actor.isValidCombatant()) {return;}
     try {
       this._target = token;
       this._selectedPower = this.selectPower();
