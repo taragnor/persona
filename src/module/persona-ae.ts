@@ -70,6 +70,15 @@ export class PersonaAE extends ActiveEffect<PersonaActor, PersonaItem> implement
     }
   }
 
+  override get description(): string {
+    if (this.isStatus) {
+      return this.statusTags.map(stTag => stTag.description)
+      .join("\n");
+      ;
+    }
+    return "";
+  }
+
   get statusDuration() : StatusDuration {
     const duration =  this.getFlag<StatusDuration | StatusDuration["dtype"]>("persona", "duration");
     if (!duration) {
@@ -104,9 +113,9 @@ export class PersonaAE extends ActiveEffect<PersonaActor, PersonaItem> implement
   get statusTags() : Tag[] {
     return Array.from(
       this.statuses.values()
-      .map( st => PersonaDB
-        .allTagLinks()
-        .get(st)
+      .map( st => 
+        PersonaDB .allTagLinks().get(st)
+        || PersonaDB.allTags().get(st as Tag["id"])
       )
       .filter( x=> x != undefined)
     );

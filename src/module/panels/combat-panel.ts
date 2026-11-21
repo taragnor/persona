@@ -384,7 +384,7 @@ export class CombatPanel extends PersonaPanel {
       case "main":
         break;
       case "tactical":
-        if (target) {
+        if (target && target.actor.isValidCombatant()) {
           await this._setTacticalTarget(target);
           break;
         }

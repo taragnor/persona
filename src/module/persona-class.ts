@@ -142,7 +142,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
       .filter( pwr => pwr.canBeUsedInCombat()
         && pwr.isTrulyUsable()
         && !pwr.isOpener(this)
-        && !pwr.isFollowUpMove()
+        && !pwr.isFollowUpMove(this)
       );
   }
 
@@ -189,7 +189,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
     return this.bonusPowers
       .filter( power=>
         !power.isOpener(this)
-        && !power.isFollowUpMove()
+        && !power.isFollowUpMove(this)
         && !power.isMinorActionItem()
         && !power.isTheurgy()
       );
@@ -205,7 +205,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
     return [
       ...this.mainPowers,
       ...bonusCombatSkills,
-    ] .filter ( pwr=> pwr.isWeaponSkill() || pwr.isMagicSkill())
+    ] .filter ( pwr=> this.user.isPCLike() ? pwr.isWeaponSkill() || pwr.isMagicSkill(): !pwr.isOpener(this) && !pwr.isFollowUpMove(this) && !pwr.isPassive() )
       .filter(pwr=> !pwr.isTheurgy());
 
   }
@@ -1215,7 +1215,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
 
   get followUpMoves() : Power[] {
     return this.allPowers
-      .filter( pwr => pwr.isFollowUpMove());
+      .filter( pwr => pwr.isFollowUpMove(this));
   }
 
   private _isTrulyUsable( usable: UsableAndCard) : N<FailReason> {

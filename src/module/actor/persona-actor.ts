@@ -2102,7 +2102,7 @@ get printableActiveStatuses(): {name: string, description: string, id: PersonaAE
       }));
     });
   const flags = effects
-    .filter( eff=> eff.isFlag() && eff.statusDuration.dtype != "permanent")
+    .filter( eff=> !eff.isStatus && eff.isFlag() && eff.statusDuration.dtype != "permanent")
     .map (eff => ({
       name: eff.displayedName,
       description: eff.statusDurationString(),

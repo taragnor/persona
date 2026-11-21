@@ -617,7 +617,7 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
       && (this.system.subtype == "persona");
   }
 
-  isFollowUpMove(this: UsableAndCard): boolean {
+  isFollowUpMove(this: UsableAndCard, _persona: N<Persona>): boolean {
     if (!this.isTrulyUsable()) {return false;}
     return this.hasTag('follow-up', null);
   }

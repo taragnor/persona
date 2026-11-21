@@ -254,6 +254,28 @@ export class PersonaHandleBarsHelpers {
       }
     },
 
+    'canUsePowerWithTargetCheck' : (persona:Persona | ValidAttackers, power: Power) => {
+      try {
+        if (persona instanceof PersonaActor) {
+          persona = persona.persona();
+        }
+        if (!persona.canUsePower(power, false)) {return false;}
+        if (Metaverse.getPhase() != "combat") {
+          return true;
+        }
+        const combat = PersonaCombat.combat!;
+        const combatant = combat.getCombatantsByActor(persona.user).at(0)!;
+        if (!combatant || !PersonaCombat.isPersonaCombatant(combatant)) {throw new Error("Issue with Combatant");}
+        const targets =  power.targeting().getValidTargetsFor(combatant);
+        return targets.length > 0;
+      } catch (e) {
+        Debug(persona);
+        console.log(e);
+        return false;
+      }
+
+    },
+
     'cantUseReason': (persona:Persona | PersonaActor, power: Power) : SafeString => {
       if (persona instanceof PersonaActor) {
         persona= (persona as ValidAttackers).persona();

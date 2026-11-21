@@ -1,7 +1,7 @@
 {{#if powerList}}
 <div class="bubble-power-list">
   {{#each powerList as |power i|}}
-  <div class="main-power {{#if (not (canUsePower ../persona power))}} unusable {{/if}} {{#if (isSpecialPower ../persona power)}} shimmer {{/if}} 
+  <div class="main-power {{#if (not (canUsePowerWithTargetCheck ../persona power))}} unusable {{/if}} {{#if (isSpecialPower ../persona power)}} shimmer {{/if}} 
   {{#if (eq ../selectedPower power)}} highlighted {{/if}}
   " data-power-id="{{power.id}}" >
     <div class="power-name-block">
