@@ -20,7 +20,7 @@ export class CombatPanel extends PersonaPanel {
   mode: "main" | "tactical" | "overview";
   tacticalTarget: U<PToken>;
   deferUpdate = false;
-  static DEFER_SLEEP_TIME = 300;
+  static DEFER_SLEEP_TIME = 300 as const;
   _selectedPower: N<Power>;
 
   constructor() {
@@ -40,11 +40,13 @@ export class CombatPanel extends PersonaPanel {
     return [
       {
         label: "Persona",
+        cssClasses : ["tall-button"],
         onPress: () => this._onPersonaModeSwitchButton(),
         enabled: () => this._target ? this._target.actor.personas.canSwitchPersonas && this._target.isOwner && turnCheck : false,
         visible: () => this._target ? this._target.isOwner && this._target.actor.personas.hasMultiplePersonas: false,
       }, {
         label: "Item",
+        cssClasses : ["tall-button"],
         onPress: () => this._onInventoryButton(),
         visible: () => this._target != undefined
         && this._target?.actor.isPCLike() && this._target.isOwner,

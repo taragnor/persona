@@ -691,7 +691,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   async setInterruptCombatant(comb: Combatant<ValidAttackers> | ValidAttackers): Promise<void> {
     if (comb instanceof PersonaActor) {
       const cTest = this.getCombatantsByActor(comb).at(0);
-      if (cTest) {comb = cTest;}
+      if (cTest) {
+        comb = cTest;
+      }
     }
     if (!(comb instanceof Combatant)) {
       Debug (comb);
@@ -701,7 +703,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (comb == this.combatant) { return; }
     await this.setFlag("persona", "interruptCombatant", comb.id);
     this.onCombatantSwitch();
-    await comb.actor?.refreshActions(1);
+    if (comb.actor?.isValidCombatant()) {
+      await comb.actor.refreshActions(1);
+      await this.setForceEndTurn(comb.actor, false);
+    }
   }
 
   interruptCombatant() : U<PersonaCombatant> {
@@ -1014,7 +1019,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       return true;
     }
     if (this.forceAdvanceTurn) {
-      await this.setForceEndTurn(false);
+      await this.setForceEndTurn(comb.actor, false);
     }
     await this.nextTurn();
     return true;
@@ -1142,13 +1147,19 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   get forceAdvanceTurn() : boolean {
-    return false;
-    //this needs to be put on combatant
-    // return this.getFlag<boolean>('persona', 'autoEndTurn') ?? false;
+    return this.combatant
+      ? this.combatant.getFlag<boolean>('persona', 'autoEndTurn') ?? false
+      : false;
   }
 
-  async setForceEndTurn(val: boolean): Promise<void> {
-    await this.setFlag('persona', 'autoEndTurn', val);
+  async setForceEndTurn(actor: ValidAttackers, val: boolean): Promise<void> {
+    if (this.combatant?.actor == actor) {
+      if (!this.combatant.isOwner) {
+        PersonaError.softFail(`Attempting to update combatnat ${this.combatant.name} without ownership`);
+        return;
+      }
+      await this.combatant.setFlag('persona', 'autoEndTurn', val);
+    }
   }
 
   static getSimulatedResult(attacker: PToken, power: UsableAndCard, target: PToken, situation : AttackResult['situation']) : CombatResult;
@@ -1175,8 +1186,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
         withinEvadeRange: false,
         struckWeakness: false,
         resisted: false,
-        // attackerPersona: attacker.actor.persona(),
-        // targetPersona: target.actor.persona(),
       } satisfies AttackResult["situation"];
     } else {
       situation = simSitOrNat;
