@@ -292,8 +292,8 @@ export class PersonaHandleBarsHelpers {
           return new Handlebars.SafeString("No Valid targets");
         }
         return new Handlebars.SafeString("Power is Usable");
-      } catch (e) {
-        PersonaError.softFail(e as Error);
+      } catch {
+        // PersonaError.softFail(e as Error);
         return new Handlebars.SafeString("ERROR");
       }
     },
