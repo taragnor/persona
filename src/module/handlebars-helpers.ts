@@ -277,11 +277,25 @@ export class PersonaHandleBarsHelpers {
     },
 
     'cantUseReason': (persona:Persona | PersonaActor, power: Power) : SafeString => {
-      if (persona instanceof PersonaActor) {
-        persona= (persona as ValidAttackers).persona();
+      try {
+        if (persona instanceof PersonaActor) {
+          persona= (persona as ValidAttackers).persona();
+        }
+        const reason =  persona.canUsePower_getIneligibilityReason(power);
+        if (reason != null) {
+          return new Handlebars.SafeString( reason);
+        }
+        const combat = Metaverse.getPhase() == "combat" ? PersonaCombat.combat! : null;
+        if (!combat) {return new Handlebars.SafeString("Power is Usable");}
+        const combatant = combat.getCombatantsByActor(persona.user).at(0)! as PersonaCombatant;
+        if ( power.targeting().getValidTargetsFor(combatant).length == 0) {
+          return new Handlebars.SafeString("No Valid targets");
+        }
+        return new Handlebars.SafeString("Power is Usable");
+      } catch (e) {
+        PersonaError.softFail(e as Error);
+        return new Handlebars.SafeString("ERROR");
       }
-      const reason =  persona.canUsePower_getIneligibilityReason(power);
-      return new Handlebars.SafeString( reason ? reason : "Power is Usable");
     },
 
     'canModifySearchChoice': (ownerId : User["id"]) => {

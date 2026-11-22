@@ -333,13 +333,11 @@ export class OpenerManager {
     }
   }
 
-  async onUpdateCombat(diffObject: FlagChangeDiffObject) : Promise<boolean> {
+  async onUpdateCombatant(diffObject: FlagChangeDiffObject) : Promise<void> {
     //Check for opening changes
-    if (diffObject?.flags?.persona?.openingActionData) {
+    if (diffObject?.flags?.persona?.[OpenerManager.OPENING_ACTION_FLAG_NAME]) {
       await this.combat.openers.requestOpenerChoice();
-      return true;
     }
-    return false;
   }
 
   static getMandatory(data: readonly OpenerOptionsGroups[]) : N<{group: OpenerOptionsGroups, option: OpenerOption}> { const group = data

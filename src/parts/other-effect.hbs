@@ -2,52 +2,53 @@
 
   {{#if (eq effect.type "set-flag")}}
   {{#if effect.flagState}}Set {{else}} Clear{{/if}}
-  Flag ---  {{getEffectFlagName actor effect}}
+  Flag ---  {{getEffectFlagName actor effect}}.
   {{/if}}
   {{#if (eq effect.type "expend-item")}}
-  Expend Item
+  Expend Item.
   {{/if}}
   {{#if (and false (eq effect.type "extraTurn"))}}
-  Take an Extra turn
+  Take an Extra turn.
   {{/if}}
   {{#if (eq effect.combatEffect "auto-end-turn")}}
-  Automatically End Turn
+  Automatically End Turn.
   {{/if}}
   {{#if (eq effect.type "inspiration-cost")}}
-  Inspiration Paid: {{effect.amount}}
+  Inspiration Paid: {{effect.amount}}.
   {{/if}}
   {{#if (eq effect.type "display-msg")}}
   {{effect.msg}}
   {{/if}}
   {{#if (eq effect.combatEffect "alter-energy")}}
-  Energy {{effect.amount}}
+  Energy {{effect.amount}}.
   {{/if}}
   {{#if (eq effect.combatEffect "alter-theurgy")}}
-  Theurgy {{effect.amount}}
+  Theurgy {{effect.amount}}.
   {{/if}}
   {{#if (eq effect.combatEffect "escape-combat")}}
-  {{localize "persona.combat-effects-subtypes.escape-combat"}}
+  {{localize "persona.combat-effects-subtypes.escape-combat"}}.
   {{/if}}
+
   {{#if (eq effect.type "alter-mp")}}
 
   {{#if (eq effect.subtype "direct")}}
-  MP {{effect.amount}}
+  MP {{effect.amount}}.
   {{/if}}
   {{#if (eq effect.subtype "percent-of-total")}}
-  MP {{effect.amount}}%
+  MP {{effect.amount}}%.
   {{/if}}
 
   {{/if}}
 
   {{#if (eq effect.combatEffect "scan")}}
-  Scan Lvl. {{effect.level}}
+  Scan Lvl {{effect.level}}.
   {{/if}}
   {{#if (eq effect.type "hp-loss")}}
-  Power HP Cost: {{effect.amount}}
+  Power HP Cost: {{effect.amount}}.
   {{/if}}
 
   {{#if (eq effect.combatEffect "summon")}}
-  Summon Aid
+  Summon Aid.
   {{/if}}
 
   {{#if (eq effect.combatEffect "instant-kill")}}

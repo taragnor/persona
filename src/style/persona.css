@@ -1537,7 +1537,7 @@ img.inline {
 .side-panel-main {
   flex-grow: 3;
   max-height: 80vh;
-  overflow-y: auto;
+  overflow-y: scroll;
   overflow-x: clip;
   scrollbar-width: thin;    /* auto | thin | none */
   scrollbar-color: #888 #222; /* thumb track */
@@ -1563,6 +1563,10 @@ img.inline {
   }
 
 
+  span.other-effect {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
 
   .side-panel-button {
     margin-top: 3px;

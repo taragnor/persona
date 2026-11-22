@@ -1,4 +1,4 @@
-import { PersonaCombat } from "./persona-combat.js";
+import { PersonaCombat, PersonaCombatant } from "./persona-combat.js";
 import { PersonaSocial } from "../social/persona-social.js";
 import { PToken } from "./persona-combat.js";
 import { StatusEffect } from "../../config/consequence-types.js";
@@ -52,8 +52,8 @@ export class CombatHooks {
       }
     });
 
-    Hooks.on("updateCombat", (combat: PersonaCombat, diff) => {
-      void combat.openers.onUpdateCombat(diff as FlagChangeDiffObject );
+    Hooks.on("updateCombatant", (combatant: PersonaCombatant, diff) => {
+      void combatant.parent.openers.onUpdateCombatant(diff as FlagChangeDiffObject );
     });
 
     Hooks.on("combatStart", async (combat: PersonaCombat) => {

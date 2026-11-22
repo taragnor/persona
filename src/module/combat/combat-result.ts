@@ -904,6 +904,7 @@ export class CombatResult  {
   }
 
   private processMessage(msg: string, situation: Situation) : string {
+    //can print message as double braces {{ enclosing something from situation like user.hp}}
     const resolver = (txt: string) : string => {
       try {
         const peices = txt.split(".");

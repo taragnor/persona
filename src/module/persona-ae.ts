@@ -315,6 +315,7 @@ export class PersonaAE extends ActiveEffect<PersonaActor, PersonaItem> implement
             dtype: "anchored",
             anchor: anchor.accessor,
             anchorHolder : undefined,
+            clearOnDeath : duration.clearOnDeath,
           };
           await this.setFlag("persona", "duration", newDuration);
           return;

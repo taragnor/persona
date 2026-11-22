@@ -56,6 +56,7 @@ declare interface HOOKS {
 	"updateScene": UpdateHook<Scene>;
 	"updateItem": UpdateHook<Item>;
 	"updateCombat": UpdateHook<Combat, {advanceTime?: number, direction?:number, type?: string}>;
+  "updateCombatant": UpdateHook<Combatant, object>
   "controlRegion": ControlHook< {document: RegionDocument}>;
 	"updateActor": UpdateHook<Actor>;
   "updateActiveEffect": UpdateHook<ActiveEffect>;
