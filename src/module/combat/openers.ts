@@ -42,7 +42,6 @@ export class OpenerManager {
   }
 
   async storeOpenerChatMsg(msgId: U<ChatMessage["id"]>, combatant: Combatant) {
-    //TODO: change this to store on combatant, mgiht be cause of odd turn rebound
     if (!msgId) {
       await combatant.unsetFlag("persona", OpenerManager.OPENING_CHAT_NAME);
       return;
@@ -85,12 +84,12 @@ export class OpenerManager {
   }
 
   private async clearOpenerChoices(combatant: N<PersonaCombatant>)  {
-    if (!game.user.isGM) {
-      PersonaError.softFail(`${game.user.name} trying to clear Opener Choices, this requires GM permissions`);
-      return;
-    }
     if (combatant == null) {
       PersonaError.softFail("Null combatant for clearOpenerChoices");
+      return;
+    }
+    if (!combatant.isOwner) {
+      PersonaError.softFail(`${game.user.name} trying to clear Opener Choices, this requires GM permissions`);
       return;
     }
     await combatant.unsetFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME);
@@ -344,6 +343,7 @@ export class OpenerManager {
     }
     if (!comb.actor.isOwner) { return; }
     if (game.user.isGM && comb.actor.hasActivePlayerOwner) { return; }
+    if (this.hasUsedOpener(comb)) {return;}
     const choices = this.getOpenerChoices();
     const panel = this.combat.panel;
     if (choices.every( x=> x.options.length == 0)) {
@@ -357,12 +357,20 @@ export class OpenerManager {
     }
     await panel.setMode("main", comb.token);
     await panel.activate();
+    if( await this._execMandatoryIfNeeded(comb)) {return;}
+    await this.activatePanel(comb, choices);
+  }
+
+  private async _execMandatoryIfNeeded(combatant: PersonaCombatant) : Promise<boolean> {
+    if (combatant != this.combat.combatant) {return false;}
+    const choices = this.getOpenerChoices();
+    if (this.hasUsedOpener(combatant)) {return true;}
     const mandatory = OpenerManager.getMandatory(choices);
     if (mandatory) {
       await this._execOpener(mandatory.option);
-      return;
+      return true;
     }
-    await this.activatePanel(comb, choices);
+    return false;
   }
 
   private async activatePanel(comb : PersonaCombatant, choices : readonly OpenerOptionGroup[] ) {

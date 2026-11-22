@@ -298,6 +298,16 @@ export class PersonaHandleBarsHelpers {
       }
     },
 
+    'validTargetsFor': (power: Power, persona: Persona) => {
+      try {
+      if (!game.combat) {return "";}
+      const comb = PersonaCombat.combat?.getCombatantsByActor(persona.user).at(0);
+      if (!comb || !PersonaCombat.isPersonaCombatant(comb)) {return "Error Not in combat";}
+      const targets=  power.targeting().getValidTargetsFor(comb);
+        return targets.map( t=> t.name).join();
+      } catch {return "ERROR";}
+    },
+
     'canModifySearchChoice': (ownerId : User["id"]) => {
       const user = game.users.get(ownerId);
       if (game.user.isGM) {

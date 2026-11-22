@@ -2229,13 +2229,16 @@ removeFromCombat(comb: U<PersonaCombatant | ValidAttackers>) : Promise<void> {
       if (!combatant) {return;}
       if (this.combatant == combatant) {
         await this.nextTurn();
-        const msg = `Can't remove ${combatant.name} as it is the last combatant`;
-        rej(new PersonaError(msg));
       }
       setTimeout( async () => {
+        if (this.combatant == combatant) {
+          const msg = `Can't remove ${combatant.name} as it is the last combatant`;
+          rej(new PersonaError(msg));
+          return;
+        }
         const token = combatant.token;
         await combatant.delete();
-        if (token) {await token.delete();}
+        if (token && !token.actor.isPCLike()) {await token.delete();}
         res();
       }, 200);
     }, 500);

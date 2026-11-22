@@ -249,6 +249,7 @@ export class PreconditionConverter {
           boolComparisonTarget:"power-has",
           ___deprecated : undefined,
         };
+      case "logical-and":
       case "logical-or": {
         const comparison1 = this.convertDeprecated(cond.comparison1);
         const comparison2 = this.convertDeprecated(cond.comparison2);

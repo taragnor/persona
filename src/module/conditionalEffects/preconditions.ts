@@ -705,6 +705,7 @@ function getBoolTestState(condition: PreconditionType & {type: "boolean"}, situa
       return ActorBooleanComparison(condition, situation, ownershipInfo);
     default :
       condition satisfies never;
+      PersonaError.softFail(`Unknown bool test ${(condition as GenericObject).boolComparisonTarget as string}`);
       return undefined;
   }
 }
