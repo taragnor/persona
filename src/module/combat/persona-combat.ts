@@ -1090,7 +1090,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     const content = `<div>${boldName} has ${actionsRemaining} actions remaining.</div>`;
     const messageData: Foundry.MessageData = {
       speaker: {
-        alias: actor.displayedName ?? 'ERROR'
+        alias: combatant.token.name ?? 'ERROR'
       },
       content,
       style: CONST.CHAT_MESSAGE_STYLES.OTHER,
@@ -1107,6 +1107,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
         || this?.forceAdvanceTurn
       );
     return shouldEndTurn;
+  }
+
+  async restoreOpenerToActive() {
+    await this.openers.setOpenerUsed(this.combatant as PersonaCombatant, false);
   }
 
   async displayEndTurnMessage(): Promise<ChatMessage | null>  {
@@ -1129,7 +1133,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     content = `<div class="end-turn-msg"> ${content} </div>`;
     const messageData: Foundry.MessageData = {
       speaker: {
-        alias: actor.displayedName ?? 'ERROR'
+        alias: token.name ?? 'ERROR'
       },
       content,
       style: CONST.CHAT_MESSAGE_STYLES.OTHER,
@@ -1138,10 +1142,12 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   get forceAdvanceTurn() : boolean {
-    return this.getFlag<boolean>('persona', 'autoEndTurn') ?? false;
+    return false;
+    //this needs to be put on combatant
+    // return this.getFlag<boolean>('persona', 'autoEndTurn') ?? false;
   }
 
-  async setForceEndTurn(val = true): Promise<void> {
+  async setForceEndTurn(val: boolean): Promise<void> {
     await this.setFlag('persona', 'autoEndTurn', val);
   }
 

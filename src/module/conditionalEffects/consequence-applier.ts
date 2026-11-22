@@ -756,7 +756,9 @@ export class ConsequenceApplier {
         if (PersonaCombat.combat
           && actor == game.combat?.combatant?.actor
         ) {
-          await PersonaCombat.combat.setForceEndTurn(true);
+          //this was bugggin out for some reason
+          //TODO: remplace this with a combatnat based solution
+          // await PersonaCombat.combat.setForceEndTurn(true);
         }
         break;
       case "alter-energy":

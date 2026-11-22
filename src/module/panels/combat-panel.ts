@@ -544,7 +544,6 @@ export class CombatPanel extends PersonaPanel {
         if (panel.mode == "main") {
           await panel.setMode("overview");
         }
-        // await this.instance.setTarget(null);
         return;
       }
       const actor = token?.document?.actor;
@@ -553,10 +552,10 @@ export class CombatPanel extends PersonaPanel {
       if (!actor) {return;}
       if (actor.isValidCombatant() && actor.isOwner) {
         await panel.setMode("main", token.document as PToken);
-        // await this.instance.setTarget(token.document as PToken);
         return;
       }
-      PersonaError.softFail("Selected non-owned token??!");
+      return;
+      // PersonaError.softFail("Selected non-owned token??!");
     });
 
     Hooks.on("deleteCombat", (_combat) => {

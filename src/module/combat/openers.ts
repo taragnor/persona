@@ -58,9 +58,6 @@ export class OpenerManager {
   }
 
   async onEndCombat() {
-    // await PersonaError.asyncErrorWrapper(
-    //   async () => await this.clearOpenerChoices(null)
-    // );
   }
 
   async onEndTurn(comb: PersonaCombatant) {
@@ -72,13 +69,12 @@ export class OpenerManager {
     try {
       await this.clearOpenerChoices(comb);
       void this.panel.pop();
-      // if (game.user.isGM && this.combat.combatant == comb) {
-      await this.clearOpenerChoices(comb);
-      // }
     } catch (e) {
       PersonaError.softFail(e as Error);
     }
   }
+
+
 
   private async storeOpenerChoices (combatant: PersonaCombatant,  openingReturn: OpenerOptionsGroups[]) : Promise<void> {
     if (!game.user.isGM) {
@@ -86,8 +82,6 @@ export class OpenerManager {
       return;
     }
     await combatant.setFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME, openingReturn);
-    // await this.combat.setFlag("persona", OpenerManager.OPENING_ACTION_COMBATANT_ID_FLAG, combatant.id);
-    // await this.combat.setFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME, openingReturn);
   }
 
   private async clearOpenerChoices(combatant: N<PersonaCombatant>)  {
@@ -99,14 +93,7 @@ export class OpenerManager {
       PersonaError.softFail("Null combatant for clearOpenerChoices");
       return;
     }
-    // const lastCombatant = this.combat.getFlag("persona", OpenerManager.OPENING_ACTION_COMBATANT_ID_FLAG) as Combatant["id"];
-    // if (combatant != null
-    //   && (!lastCombatant || lastCombatant != combatant.id)
-    // ) {
-    //   return;
-    // }
     await combatant.unsetFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME);
-    // await this.combat.unsetFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME);
     await this.storeOpenerChatMsg(undefined, combatant);
   }
 
@@ -117,7 +104,6 @@ export class OpenerManager {
       return [];
     }
     const choices = (comb.getFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME) as OpenerOptionsGroups[]);
-    // const choices = (this.combat.getFlag("persona", OpenerManager.OPENING_ACTION_FLAG_NAME) as OpenerOptionsGroups[]);
     if (typeof choices != "object" || !Array.isArray(choices))  {
       Debug (choices);
       return [];
@@ -361,7 +347,9 @@ export class OpenerManager {
     const choices = this.getOpenerChoices();
     const panel = this.combat.panel;
     if (choices.every( x=> x.options.length == 0)) {
-      await this.setOpenerUsed(comb, true);
+      if (!comb.actor.isPCLike()) {
+        await this.setOpenerUsed(comb, true);
+      }
       await panel.setMode("main", comb.token);
       await panel.activate();
       // await this.activatePanel(comb, []);
@@ -544,6 +532,7 @@ export class OpenerManager {
       PersonaError.softFail(`trying to update opener Used for ${combatant.name} to ${state} when it is not its turn`);
       return;
     }
+    console.debug(`${combatant.name} opener set to used`);
     await combatant.setFlag("persona", "openerUsed", state);
   }
 
