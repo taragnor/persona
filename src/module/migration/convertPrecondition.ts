@@ -76,10 +76,6 @@ export class PreconditionConverter {
       }
       default: {
         const num = typeof comp.num == "number" ? comp.num * mult : comp.num;
-        // if (typeof num != "number" && mult != 1 ) {
-        //   console.warn(`Consequence amount can't be multiplied by ${mult}`);
-        //   Debug(comp);
-        // }
         return {
           comparator: comp.comparator,
           num,
