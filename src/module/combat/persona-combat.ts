@@ -531,13 +531,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   private timer_userIdle (controller: PersonaFoundryUser) {
-    // const idleDetector = PersonaIdleDetector.gmDetector!;
     if (controller.isAFK) {return;}
-    //this doens seem to work properly
-    // if (idleDetector.isLinkDead(controller)) {
-    //   void this.linkDeadMessage(controller);
-    //   return;
-    // }
     if (!this.hourglass_expire) {
       this.hourglass( true);
     }
@@ -607,6 +601,8 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   async startCombatantTurn() {
     const combatant = super.combatant; //we want to ignore the interrupt combatant and get the real one
     if (!combatant) {return;}
+    if (!PersonaCombat.isPersonaCombatant(combatant)) {return;}
+    this.onCombatantSwitch(combatant);
     combatant?.actor?.clearCache();
     if (!PersonaCombat.isPersonaCombatant(combatant)) {return;}
     if (!combatant.defeated) {
@@ -628,9 +624,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     const baseRolls : Roll[] = [];
     const rolls : ResolvedRollBundle[] = [];
     await actor.refreshActions();
-    if (!actor.hasPlayerOwner) {
-      await this.ensureSheetOpen(combatant);
-    }
+    // if (!actor.hasPlayerOwner) {
+    //   await this.ensureSheetOpen(combatant);
+    // }
     const pc = actor.isPCLike() ? "pc" : "enemy";
     let startTurnMsg = [ `
       <div class="start-turn-header ${pc}" data-combatant-id="${combatant.id}">
@@ -702,7 +698,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
     if (comb == this.combatant) { return; }
     await this.setFlag("persona", "interruptCombatant", comb.id);
-    this.onCombatantSwitch();
+    this.onCombatantSwitch(comb as PersonaCombatant);
     if (comb.actor?.isValidCombatant()) {
       await comb.actor.refreshActions(1);
       await this.setForceEndTurn(comb.actor, false);
@@ -896,15 +892,28 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
   }
 
+  static getActiveController(comb: PersonaCombatant) : FoundryUser {
+    if (comb.hasPlayerOwner) {
+      const trueOwner = game.users.find(x=> x == comb.actor.trueOwner && x.active);
+      if (trueOwner) {return trueOwner;}
+      const anyPlayerOwner=  game.users.find(x => comb.testUserPermission(x, "OWNER") && !x.isGM && x.active);
+      if (anyPlayerOwner) {return anyPlayerOwner;}
+    }
+    const GM = game.users.find(x=> x.isGM && x.active);
+    if (!GM) {throw new PersonaError("No GM connected");}
+    return GM;
+  }
+
   /** a universal function for combatant switching */
-  onCombatantSwitch() {
+  onCombatantSwitch(newComb: PersonaCombatant) {
     this.disableHeaderFlash();
+    Hooks.callAll('newActiveCombatant', newComb);
     if (!game.user.isGM) {return;}
     //GM side code
     const targets= game.users
       .filter(x=> x.active && !x.isGM)
       .map( x=> x.id);
-    PersonaSockets.simpleSend("ON_COMBATANT_SWITCH", {}, targets);
+    PersonaSockets.simpleSend("ON_COMBATANT_SWITCH", {newCombatant: newComb}, targets);
   }
 
   async endTurn() {
@@ -914,7 +923,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (!game.user.isGM) {
       PersonaError.softFail("Player runing endTurn Fucntion");
     }
-    this.onCombatantSwitch();
+    // this.onCombatantSwitch();
     console.log(`Ending ${combatant.name}'s turn`);
     const actor = combatant.actor;
     if (!actor || !actor.isOwner) {return;}
@@ -1037,10 +1046,8 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       return this;
     }
     await this.clearInterruptCombatant();
-    // const oldcomb = this.combatant;
     await this.endTurn();
     const ret = await super.nextTurn();
-    // console.log(`Combatant Switch ${oldcomb?.name} to ${this.combatant?.name} (${super.combatant?.name})`);
     return ret;
   }
 
@@ -1559,7 +1566,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   static getAllEnemiesOf(token: PToken) : PToken [];
   static getAllEnemiesOf(tokenOrActor: PToken | ValidAttackers) : PToken [] {
     const combat= this.ensureCombatExists();
-    // const token = tokenOrActor instanceof TokenDocument ? tokenOrActor  : combat.getCombatantByActor(tokenOrActor)?.token;
     const token = tokenOrActor instanceof TokenDocument ? tokenOrActor  : combat.getCombatantsByActor(tokenOrActor).at(0)?.token;
     if (token) {
       return combat.getAllEnemiesOf(token as PToken);
@@ -1572,7 +1578,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   static getAllAlliesOf(token: PToken) : PToken[] ;
   static getAllAlliesOf(tokenOrActor: PToken | ValidAttackers) : PToken[] {
     const actor = tokenOrActor instanceof PersonaActor ? tokenOrActor : tokenOrActor.actor;
-    // const token = tokenOrActor instanceof TokenDocument ? tokenOrActor : tokenOrActor.actor;
     const attackerType = actor.getAllegiance();
     const combat= this.combat;
     const combatant = combat?.getCombatantsByActor(actor).at(0);
@@ -2353,6 +2358,7 @@ declare global {
     "NEXT_TURN_REQUEST": object;
     /**this is sent to players to clear Flashing text */
     "ON_NEXT_TURN": object;
+    "ON_COMBATANT_SWITCH": {newCombatant: PersonaCombatant};
   }
 
 }
@@ -2361,7 +2367,7 @@ Hooks.on("socketsReady", (m) => {
   if (game.user.isGM) {
     m.setHandler("NEXT_TURN_REQUEST", () => PersonaCombat.combat?.nextTurn());
   }
-  m.setHandler("ON_COMBATANT_SWITCH", () => PersonaCombat.combat?.onCombatantSwitch());
+  m.setHandler("ON_COMBATANT_SWITCH", ({newCombatant}) => PersonaCombat.combat?.onCombatantSwitch(newCombatant));
 });
 
 

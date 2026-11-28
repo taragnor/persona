@@ -55,7 +55,6 @@ export class PreconditionConverter {
     }
   }
 
-
   private static convertNumericComparator(comp: NumericComparator, mult : number = 1) : NumericComparator {
     switch (comp.comparator)  {
       case "odd": case "even":
@@ -75,7 +74,8 @@ export class PreconditionConverter {
         };
       }
       default: {
-        const num = typeof comp.num == "number" ? comp.num * mult : comp.num;
+        const num = typeof comp.num == "number"
+          ? comp.num * mult : comp.num;
         return {
           comparator: comp.comparator,
           num,
@@ -348,5 +348,4 @@ export class PreconditionConverter {
     }
   }
 }
-
 

@@ -83,6 +83,19 @@ export class CombatPanel extends PersonaPanel {
         cssClasses : ["tall-button"],
         onPress: () => this.setMode("overview"),
         visible: () => this.mode != "overview"
+      }, {
+        label: "+1 action",
+        onPress: () => this.target?.actor.refreshActions(1),
+        visible: () => this.combat != undefined && this.mode == "main" && game.user.isGM && this.target != undefined,
+      }, {
+        label: "+1 opener",
+        onPress: () =>{
+          const comb = this.target ? this.combat?.getCombatantsByToken(this.target).at(0) : undefined;
+          if (comb) {
+            void this.combat?.openers.setOpenerUsed(comb, false);}
+        },
+        visible: () => this.combat != undefined && this.mode == "main" && game.user.isGM && this.target != undefined,
+
       }
     ];
   }
@@ -130,29 +143,13 @@ export class CombatPanel extends PersonaPanel {
         break;
     }
     if (!target) {return "";}
-    switch (true) {
-      case target.isNPCAlly():
-      case target.isPC() && target.isRealPC(): {
-        const allowGM = this.allowGMPCControl;
-        if (game.user.isGM && !allowGM) { break; }
-        if (target.isOwner) {
-          return this._controlledTemplate();
-        }
-        break;
-      }
-      case target.isShadow(): {
-        if (game.user.isGM) {
-          return this._controlledTemplate();
-        }
-        break;
-      }
-      case target.isPC(): {
-        //unreal PC
-        return "";
-      }
-      default:
-        target satisfies never;
-        throw new PersonaError(`Unknown Template for ${this.panelName}`);
+    const comb = this.combat?.getCombatantsByActor(target).at(0);
+    if (
+      comb
+      && PersonaCombat.isPersonaCombatant(comb)
+      && PersonaCombat.getActiveController(comb) == game.user
+    ) {
+      return this._controlledTemplate();
     }
     return this._observerTemplate();
   }
@@ -383,9 +380,10 @@ export class CombatPanel extends PersonaPanel {
   async setMode( mode: CombatPanel["mode"], target ?: PToken): Promise<void>{
     await PersonaDB.waitUntilLoaded();
     this.mode = mode;
-    await this._setTarget(target);
+    // await this._setTarget(target);
     switch (mode) {
       case "main":
+        await this._setTarget(target);
         break;
       case "tactical":
         if (target && target.actor.isValidCombatant()) {
@@ -590,6 +588,17 @@ export class CombatPanel extends PersonaPanel {
       void this.instance.updatePanelDeferred();
     });
 
+    Hooks.on("updateCombatant", (comb) => {
+      if (this.instance.mode == "overview") {
+        void this.instance.updatePanelDeferred();
+        return;
+      }
+      if (this.instance.target == comb.token || this.instance.tacticalTarget == comb.token) {
+        void this.instance.updatePanelDeferred();
+        return;
+      }
+    });
+
     Hooks.on("hoverToken", (token, isSelecting) => {
       if (this.instance.mode != "tactical") {return;}
       const panel = this.instance;
@@ -611,6 +620,14 @@ export class CombatPanel extends PersonaPanel {
       }
     });
 
+    Hooks.on('newActiveCombatant', (comb) => {
+      const panel = this.instance;
+      if (PersonaCombat.getActiveController(comb) == game.user) {
+        void panel.setMode("main", comb.token);
+      } else {
+        void panel.setMode("overview");
+      }
+    });
   }
 
 }

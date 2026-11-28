@@ -447,9 +447,6 @@ function resolveTestCase(testCase: ConsequenceAmount , _condition: NonDeprecated
       : [];
     const sourced = {
       ...ownershipInfo,
-      // source: condition.source,
-      // owner: condition.owner,
-      // realSource: condition.realSource,
       ...testCase,
     };
     const situationN = {
@@ -1163,7 +1160,6 @@ function getSubjects<K extends string, T extends Record<K, ConditionTarget>>( co
       }
       condTarget satisfies never;
       PersonaError.softFail(`Ilegal result for condTarget ${condTarget as string}`);
-      // PersonaError.softFail("all-foes and all-allies not allowed as part of a conditional");
       return [];
     }
     case "all-in-region": {

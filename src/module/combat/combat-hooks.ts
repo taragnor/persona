@@ -193,7 +193,6 @@ export class CombatHooks {
 
   }
 
-
 } //end of class
 
 declare global {
@@ -201,6 +200,7 @@ declare global {
     'onUsePower': (power: UsableAndCard, user: PToken, defender: PToken) => unknown;
     'hourglassExpire' : (hourglass: unknown) => unknown;
     'usedPower': (attacker: PToken, power: UsableAndCard, result: FinalizedCombatResult) => unknown;
+    'newActiveCombatant' : (combatant: PersonaCombatant) => unknown;
   }
 }
 
