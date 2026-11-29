@@ -609,6 +609,13 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       void canvas.animatePan( {...combatant.token, duration: 750});
     }
     const actor = combatant.actor;
+    try {
+    if (combatant.isOwner) {
+      //@ts-expect-error using unknown fn
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      game.user.updateTokenTargets([]);
+    }
+    } catch { }
     if (!game.user.isGM && actor.isOwner) {
       await this.panel.setMode("main", combatant.token);
       await this.panel.activate(true);
@@ -1646,12 +1653,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   isInMeleeWith (token1: UniversalTokenAccessor<PToken> | PToken, token2: UniversalTokenAccessor<PToken> | PToken) : boolean {
     const c1 = token1 instanceof TokenDocument ? this.findCombatant(token1) : this.findCombatant(token1);
     if (!c1) {
-      // PersonaError.softFail("Can't find combatant");
       return false;
     }
     const c2 = token2 instanceof TokenDocument ? this.findCombatant(token2) : this.findCombatant(token2);
     if (!c2) {
-      // PersonaError.softFail("Can't find combatant");
       return false;
     }
     const melee = EngagementChecker.listOfCombatantsInMelee(c1, this);
@@ -1802,7 +1807,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       }
       default: {
         const tokenDoc = PersonaDB.findToken(thing);
-        return validCombatants.find( comb=> comb.token != undefined && comb.token == tokenDoc); 
+        return validCombatants.find( comb=> comb.token != undefined && comb.token == tokenDoc);
       }
     }
   }
@@ -1971,7 +1976,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (this.didPCsWin() == false) {return;}
     const actors = this.combatants
       .contents.flatMap( x=> x?.actor ? [x.actor] : [] );
-    const shadows= actors
+    const shadows = actors
       .filter (x => x.system.type == 'shadow');
     if (shadows.some(x=> !x.hasPlayerOwner && x.hp > 0)) {
       return;
