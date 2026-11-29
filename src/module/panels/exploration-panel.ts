@@ -28,8 +28,8 @@ export class ExplorationPanel extends PersonaPanel {
 
 	override activateListeners(html: JQuery<HTMLElement>): void {
 		super.activateListeners(html);
-		html.find(".search-button").on("click", (ev) => this.searchButton(ev));
-		html.find(".crunch-button").on("click", (_ev) => void Metaverse.toggleCrunchParty());
+		html.find(".search-button").on("click", ev => this.searchButton(ev));
+		html.find(".crunch-button").on("click", _ev => void Metaverse.toggleCrunchParty());
     html.find(".room-mods .mod").on("click", ev => this._openRoomMod(ev));
 	}
 
