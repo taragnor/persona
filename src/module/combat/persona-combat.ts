@@ -901,9 +901,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
 
   static getActiveController(comb: PersonaCombatant) : FoundryUser {
     if (comb.hasPlayerOwner) {
-      const trueOwner = game.users.find(x=> x == comb.actor.trueOwner && x.active);
+      const trueOwner = game.users.find((x : PersonaFoundryUser)=> x == comb.actor.trueOwner && x.active && x.isAFK && !x.isAFK );
       if (trueOwner) {return trueOwner;}
-      const anyPlayerOwner=  game.users.find(x => comb.testUserPermission(x, "OWNER") && !x.isGM && x.active);
+      const anyPlayerOwner=  game.users.find( (x : PersonaFoundryUser) => comb.testUserPermission(x, "OWNER") && !x.isGM && x.active && !x.isAFK);
       if (anyPlayerOwner) {return anyPlayerOwner;}
     }
     const GM = game.users.find(x=> x.isGM && x.active);

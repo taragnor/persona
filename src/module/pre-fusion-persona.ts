@@ -1,11 +1,13 @@
 import {FusionTable} from "../config/fusion-table.js";
 import {LevelUpCalculator} from "../config/level-up-calculator.js";
+import {PersonaActor} from "./actor/persona-actor.js";
 import {PCSheet} from "./actor/sheets/pc-sheet.js";
 import {FusionAnimation} from "./animation/persona-merge.js";
 import {ActorConverters} from "./converters/actorConverters.js";
 import {Persona} from "./persona-class.js";
 import {PersonaDB} from "./persona-db.js";
 import {PersonaError} from "./persona-error.js";
+import {PersonaSockets} from "./persona.js";
 import {removeDuplicates} from "./utility/array-tools.js";
 import {HTMLTools} from "./utility/HTMLTools.js";
 
@@ -56,7 +58,7 @@ export class HypotheticalPersona extends Persona<PC> {
 			}
 			void sheetToUpdate.render(false);
 		}
-		if (await HTMLTools.confirmBox("Finalize Fusion", "Finalize this fusion?")) {
+		if (await HTMLTools.confirmBox("Finalize Fusion", "Finalize this fusion? Are you sure you updated the compendium before doing this fusion?")) {
 			return await this.completeFusion();
 		}
 		this.inherited.pop();
@@ -87,7 +89,7 @@ export class HypotheticalPersona extends Persona<PC> {
 	private async completeFusion() : Promise<Shadow> {
 		const shadow = await this.createNewFusedPersona();
     void this.mergeSFX(shadow);
-		await this.destroyComponents();
+		await HypotheticalPersona.destroyComponents(this.user, this.components);
 		await this.user.personas.addPersona(shadow);
 		await this.fusionMsg(shadow);
 		this.user.sheet.render(false);
@@ -112,8 +114,21 @@ export class HypotheticalPersona extends Persona<PC> {
     }
   }
 
-  private async destroyComponents() {
-    const compList = this.components
+  private static async sendDeleteRequest(user: ValidAttackers, components: Shadow[]) {
+    const GMId = game.users.find(x => x.isGM && x.active)?.id;
+    if (!GMId) {throw new PersonaError("No GM Detected");};
+    return await PersonaSockets.verifiedSend("DELETE_PERSONA_COMPONENTS", {
+      components: components.map (x=> x.id),
+      user: user.id,
+    }, GMId);
+  }
+
+  static async destroyComponents(user: ValidAttackers, components: Shadow[]) {
+    if (!game.user.isGM) {
+      await this.sendDeleteRequest(user, components);
+      return;
+    }
+    const compList = components
       .filter( x=> x.isPersona() && !x.isCompendiumEntry); //want to prevent any chance of deleting a base shadow
     for (const personaShadow of compList) {
       try {
@@ -121,10 +136,10 @@ export class HypotheticalPersona extends Persona<PC> {
           || !personaShadow.isOwner
           || personaShadow.isCompendiumEntry
         ) {
-          throw new Error(`Invalid Shadow Type to delete for persona merge ${personaShadow.name} ${personaShadow.id}`);
+          throw new PersonaError(`Invalid Shadow Type to delete for persona merge ${personaShadow.name} ${personaShadow.id}`);
         }
         try {
-          await this.user.personas.deletePersona(personaShadow.id);
+          await user.personas.deletePersona(personaShadow.id);
           await personaShadow.delete();
         } catch (e) { throw e; }
       } catch (e) {
@@ -132,6 +147,7 @@ export class HypotheticalPersona extends Persona<PC> {
       }
     }
   }
+
 
 	async fusionMsg(newPersona : Shadow) {
 		const componentNames = this.components.map( x=> x.name).join(" ,");
@@ -184,5 +200,27 @@ export class HypotheticalPersona extends Persona<PC> {
   override get navigatorSkills() { return []; }
   override get openers() { return []; }
   override get followUpMoves() { return []; }
+
+}
+
+Hooks.on("socketsReady", (manager) => {
+
+  manager.setHandler("DELETE_PERSONA_COMPONENTS", async ({user, components}) => {
+    const FUser = game.actors.get(user) as U<ValidAttackers>;
+    const FComponents = components.map (c=> game.actors.get(c)) as U<PersonaActor>[];
+    if (FUser && FUser.isValidCombatant() && FComponents.every (c => c != undefined && c.isShadow())) {
+    await HypotheticalPersona.destroyComponents(FUser, FComponents);
+    }
+  });
+
+});
+
+declare global {
+  interface SocketMessage {
+    "DELETE_PERSONA_COMPONENTS": {
+      user: ValidAttackers["id"],
+      components: Shadow["id"][],
+    }
+  }
 
 }
