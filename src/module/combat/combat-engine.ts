@@ -1273,7 +1273,7 @@ export class CombatEngine {
         res.addEffect(null, attacker.actor, {
           type: 'alter-mp',
           subtype: 'direct',
-          amount: -cost,
+          amount: -Math.round(cost),
           source: power.accessor,
           owner: attacker.actor.accessor,
           realSource: undefined,
