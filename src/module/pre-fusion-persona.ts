@@ -148,7 +148,6 @@ export class HypotheticalPersona extends Persona<PC> {
     }
   }
 
-
 	async fusionMsg(newPersona : Shadow) {
 		const componentNames = this.components.map( x=> x.name).join(" ,");
 		const content = `
@@ -200,7 +199,6 @@ export class HypotheticalPersona extends Persona<PC> {
   override get navigatorSkills() { return []; }
   override get openers() { return []; }
   override get followUpMoves() { return []; }
-
 }
 
 Hooks.on("socketsReady", (manager) => {
