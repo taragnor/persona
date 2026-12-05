@@ -1416,6 +1416,16 @@ export class PersonaHandleBarsHelpers {
       }
     },
 
+    "usedInRecipes": function (item: Carryable) : PersonaItem[] {
+      try {
+        return item.usedInRecipes();
+      }
+      catch (e) {
+        PersonaError.softFail(e as Error);
+        return [];
+      }
+    },
+
   };
 
 

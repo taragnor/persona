@@ -4,6 +4,18 @@
   </a>
 </h3>
 
+{{#if (usedInRecipes item)}}
+<b>Used To Craft</b>:
+<ul class="recipe-list">
+  {{#each (usedInRecipes item) as |craftable|}}
+  <a class="item-link" data-item-id="{{craftable.id}}">
+    {{craftable.name}}
+  </a>
+  {{/each}}
+</ul>
+
+{{/if}}
+
 <div class="recipe-list">
   {{#each item.system.craftingRecipes as |r i|}}
   <div class="recipe" data-recipe-index="{{i}}">

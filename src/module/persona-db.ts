@@ -6,7 +6,7 @@ import { PersonaActor } from "./actor/persona-actor.js";
 import { BASIC_PC_POWER_NAMES } from "../config/basic-powers.js";
 import { BASIC_SHADOW_POWER_NAMES } from "../config/basic-powers.js";
 import {SocialEncounterCard} from "./social/social-card-executor.js";
-import {PermanentCache, TimedCache} from "./utility/cache.js";
+import {MultiTierCache, PermanentCache, TimedCache} from "./utility/cache.js";
 
 const STORES_CACHE_DURATION = 60000 as const;
 
@@ -24,9 +24,13 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
 
   private timedCaches = {
     storesCache: new TimedCache(() => this._getAllStores(), STORES_CACHE_DURATION),
+    craftableItems: new TimedCache(() => this._craftableItems(), 10000),
   } as const;
 
   private permanentCaches = {
+    usedInRecipes: new MultiTierCache(
+      (item: Carryable) => new PermanentCache (() => this._usedInRecipes(item))
+    ),
     allTags: new PermanentCache( () => this._allTags()),
     allPowers: new PermanentCache( () => this._allPowers()),
     allTalents: new PermanentCache( () => this._allTalents()),
@@ -200,6 +204,21 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
     return this.#cache.roomModifiers as RoomEffect[];
   }
 
+/** tells what recipes the item is used in */
+  usedInRecipes(item: Carryable) : TreasureItem[] {
+    return this.permanentCaches.usedInRecipes.get(item);
+  }
+
+  private _usedInRecipes(item: Carryable): TreasureItem[] {
+    const craftables = PersonaDB.craftableItems()
+      .filter( craftable => craftable.system.craftingRecipes
+        .some( r=> r.components
+          .some( comp=>comp.itemId == item.id)
+        )
+      );
+    return craftables;
+  }
+
   allUniversalModifierTypes() : readonly UniversalModifier[] {
     if (!this.isLoaded) {
       throw new PersonaError("Trying to access universl mods before PersonaDB is loaded");
@@ -336,10 +355,15 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
   }
 
   craftableItems() : readonly TreasureItem[] {
+    return this.timedCaches.craftableItems.value;
+  }
+
+  _craftableItems() : readonly TreasureItem[] {
     return this.treasureItems()
       .filter (item => item.system.craftingRecipes
         && item.system.craftingRecipes.length > 0);
   }
+
 
   craftingItems() : readonly TreasureItem[] {
     return this.permanentCaches.craftingItems.value;

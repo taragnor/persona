@@ -7,6 +7,7 @@ import {ContextMenu,  ContextMenuOptions} from "../../utility/context-menu.js";
 import {NonDeprecatedPrecondition} from "../../../config/precondition-types.js";
 import {NonDeprecatedConsequence} from "../../../config/consequence-types.js";
 import {ConditionalEffectManager, MenuDataI} from "../../conditionalEffects/conditional-effect-manager.js";
+import {PersonaError} from "../../persona-error.js";
 
 export class PersonaItemSheetBase extends foundry.appv1.sheets.ItemSheet<PersonaItem> implements MenuDataI {
 
@@ -36,6 +37,7 @@ export class PersonaItemSheetBase extends foundry.appv1.sheets.ItemSheet<Persona
     super.activateListeners(html);
     this.contextMenu.attachToContainer(html);
     ConditionalEffectManager.applyHandlers(html, this.item, this.contextMenu);
+    html.find(".item-link").on("click", (ev) => this.openItem(ev));
     html.find(".itemTags .addItemTag").on("click", this.addItemTag.bind(this));
     html.find(".itemTags .delTag").on("click", this.deleteItemTag.bind(this));
   }
@@ -113,6 +115,16 @@ export class PersonaItemSheetBase extends foundry.appv1.sheets.ItemSheet<Persona
       }]
     };
     return effect;
+  }
+
+  openItem(ev: JQuery.ClickEvent) {
+    const id = HTMLTools.getClosestData<PersonaItem["id"]>(ev, "itemId");
+    const item = PersonaDB.getItemById(id);
+    if (!item) {
+      PersonaError.softFail(`Can't find item Id: ${id}`);
+      return;
+    }
+    item.sheet.render(true);
   }
 
 }

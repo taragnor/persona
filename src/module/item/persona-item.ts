@@ -2843,6 +2843,17 @@ get craftingIngredients() : string[][] {
     }));
 }
 
+/** tells what recipes the item is used in */
+usedInRecipes(this: Carryable): TreasureItem[] {
+  const craftables = PersonaDB.craftableItems()
+  .filter( item => item.system.craftingRecipes
+    .some( r=> r.components
+      .some( comp=>comp.itemId == this.id)
+    )
+  );
+  return craftables;
+}
+
 get canBeTraded() : boolean {
   if (!this.isCarryableType()) {return false;}
   if (!(this.parent instanceof PersonaActor) ) {return false;}
