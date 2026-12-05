@@ -254,7 +254,6 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
 
   allPowersArr(): readonly Power[] {
     return this.permanentCaches.allPowersArr.value;
-    // return Array.from(this.allPowers().values());
   }
 
   _allPowersArr(): readonly Power[] {

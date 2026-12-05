@@ -138,10 +138,8 @@ export class HypotheticalPersona extends Persona<PC> {
         ) {
           throw new PersonaError(`Invalid Shadow Type to delete for persona merge ${personaShadow.name} ${personaShadow.id}`);
         }
-        try {
-          await user.personas.deletePersona(personaShadow.id);
-          await personaShadow.delete();
-        } catch (e) { throw e; }
+        await user.personas.deletePersona(personaShadow.id);
+        await personaShadow.delete();
       } catch (e) {
         PersonaError.softFail(e as Error, `Error in deleting Persona ${personaShadow.name} ${personaShadow.id}`);
       }
