@@ -2951,6 +2951,15 @@ async expendAction(this: ValidAttackers): Promise<number> {
   return actions;
 }
 
+async expendAllActions(this: ValidAttackers) : Promise<void> {
+  if (this.actionsRemaining > 0) {
+    await this.update({"system.combat.actionsRemaining": 0});
+  }
+  if (this.hasStatus("bonus-action")) {
+    await this.removeStatus("bonus-action");
+  }
+}
+
 get actionsRemaining(): number {
   return this.isValidCombatant()
     ? this.system.combat.actionsRemaining

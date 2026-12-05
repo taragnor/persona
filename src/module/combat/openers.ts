@@ -479,6 +479,7 @@ export class OpenerManager {
         case "disengage":
           break;
         case "skipTurn":
+          await combatant.actor.expendAction();
           await this.advanceTurn(combatant);
           break;
         case "fightInSpirit":

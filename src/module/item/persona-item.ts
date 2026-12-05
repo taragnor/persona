@@ -1552,7 +1552,7 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
       case 'universalModifier':
       case 'tag':
       case 'weapon': {
-        const description = this.system.description ?? "";
+        const description = this.description ?? "";
         const parts=  description.split("\n")
         .map( x=> x.trim());
         return `${this.displayedName.toString()}\n` + parts.join("\n");
@@ -1576,8 +1576,14 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
       case 'talent':
       case 'universalModifier':
       case 'tag':
-      case 'weapon':
-        return this.system.description;
+      case 'weapon': {
+        let ret = this.system.description;
+        const usedIn = this.isCarryableType() ? PersonaDB.usedInRecipes(this) : [];
+        if (usedIn.length > 0) {
+          ret += `\nUsed To Craft: ${usedIn.map (x=> x.name).join(", ")}`;
+        }
+        return ret;
+      }
       case 'characterClass':
       case 'skillCard':
       case 'socialCard':
@@ -1599,14 +1605,14 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
       case 'universalModifier':
       case 'tag':
       case 'weapon': {
-        const description = this.system.description ?? "";
+        const description = this.description ?? "";
         const parts=  description.split("\n")
         .map( x=> x.trim());
         const join = parts.join("<br>");
         return new Handlebars.SafeString(join);
       }
-      case 'characterClass':
       case 'skillCard':
+      case 'characterClass':
       case 'socialCard':
         return new Handlebars.SafeString('');
       default:
@@ -2843,16 +2849,16 @@ get craftingIngredients() : string[][] {
     }));
 }
 
-/** tells what recipes the item is used in */
-usedInRecipes(this: Carryable): TreasureItem[] {
-  const craftables = PersonaDB.craftableItems()
-  .filter( item => item.system.craftingRecipes
-    .some( r=> r.components
-      .some( comp=>comp.itemId == this.id)
-    )
-  );
-  return craftables;
-}
+// /** tells what recipes the item is used in */
+// usedInRecipes(this: Carryable): TreasureItem[] {
+//   const craftables = PersonaDB.craftableItems()
+//   .filter( item => item.system.craftingRecipes
+//     .some( r=> r.components
+//       .some( comp=>comp.itemId == this.id)
+//     )
+//   );
+//   return craftables;
+// }
 
 get canBeTraded() : boolean {
   if (!this.isCarryableType()) {return false;}

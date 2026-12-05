@@ -9,7 +9,7 @@
 <ul class="recipe-list">
   {{#each (usedInRecipes item) as |craftable|}}
   <a class="item-link" data-item-id="{{craftable.id}}">
-    {{craftable.name}}
+    {{craftable.displayedNameHTML}}
   </a>
   {{/each}}
 </ul>

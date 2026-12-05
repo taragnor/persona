@@ -206,14 +206,16 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
 
 /** tells what recipes the item is used in */
   usedInRecipes(item: Carryable) : TreasureItem[] {
-    return this.permanentCaches.usedInRecipes.get(item);
+    const base = item.itemBase;
+    return this.permanentCaches.usedInRecipes.get(base);
   }
 
   private _usedInRecipes(item: Carryable): TreasureItem[] {
+    const baseId = item.itemBase.id;
     const craftables = PersonaDB.craftableItems()
       .filter( craftable => craftable.system.craftingRecipes
         .some( r=> r.components
-          .some( comp=>comp.itemId == item.id)
+          .some( comp=>comp.itemId == baseId)
         )
       );
     return craftables;
@@ -236,13 +238,6 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
   }
 
   _getSceneModifiers() : readonly UniversalModifier [] {
-    // if (this.#cache.sceneModifiers == undefined) {
-    //   const UMs = this.allUniversalModifierTypes();
-    //   this.#cache.sceneModifiers = UMs
-    //     .filter(um=> um.system.scope == "scene")
-    //     .sort ( (a,b) => a.name.localeCompare(b.name));
-    // }
-    // return this.#cache.sceneModifiers;
       const UMs = this.allUniversalModifierTypes();
       return UMs
         .filter(um=> um.system.scope == "scene")

@@ -1418,7 +1418,7 @@ export class PersonaHandleBarsHelpers {
 
     "usedInRecipes": function (item: Carryable) : PersonaItem[] {
       try {
-        return item.usedInRecipes();
+        return PersonaDB.usedInRecipes(item);
       }
       catch (e) {
         PersonaError.softFail(e as Error);
