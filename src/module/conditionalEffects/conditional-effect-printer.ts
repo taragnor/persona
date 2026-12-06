@@ -110,57 +110,11 @@ export class ConditionalEffectPrinter {
       // const target2 = ("conditionTarget2" in cond) ? this.translate(cond.conditionTarget2, CONDITION_TARGETS): "" ;
       const not = !cond.booleanState ? "not" : "";
       switch (cond.boolComparisonTarget) {
-        // case "engaged":
-        //   return `${target1} is ${not} engaged with anyone`;
-        // case "engaged-with":
-        //   return `${target1} is ${not} engaged with ${target2}`;
-        // case "metaverse-enhanced":
-        //   return `metaverse is ${not} enhanced`;
-        // case "is-shadow":
-        //   return `${target1} is ${not} enemy type`;
-        // case "is-pc":
-        //   return `${target1} is ${not} PC type`;
         case "has-tag": {
           return this.#printHasTagCond(cond);
         }
-        // case "in-combat":
-        //   return `is ${not} in combat`;
-        // case "is-critical":
-        //   return `${not} critical hit/success`;
-        // case "is-hit":
-        //   return `${not} hit/success`;
-        // case "is-dead":
-        //   return `${target1} is ${not} dead`;
-        // case "target-owner-comparison":
-        //   return `${target1} is ${not} equal to ${target2}`;
-        // case "damage-type-is": {
-        //   const damageType = this.translate(cond.powerDamageType, DAMAGE_TYPES_PLUS_AFFINITY);
-        //   return `Power Damage Type is ${not} ${damageType}`;
-        // }
-        // case "power-type-is": {
-        //   const powerType = this.translate(cond.powerType, POWERTYPES);
-        //   return `Power Type is ${not} ${powerType}`;
-        // }
-        // case "has-status": {
-        //   const status = this.translate(cond.status, STATUS_EFFECT_TRANSLATION_TABLE);
-        //   return `${target1} ${not} has status: ${status}`;
-        // }
-        // case "struck-weakness":
-        //   return `attack ${not} targets a weakness`;
-        // case "is-resistant-to": {
-        //   const damageType = this.translate(cond.powerDamageType, DAMAGE_TYPES_PLUS_AFFINITY);
-        //   return `${target1} is ${not} resistant to ${damageType}`;
-        // }
-      // case "is-same-arcana":
-      //     return `${target1} is ${not} the same arcana as attacker`;
         case "flag-state":
           return `${target1} flag ${cond.flagId} is ${not} true`;
-        // case "is-consumable":
-        //   return `used power/item is ${not} a consumable item`;
-        // case "power-target-type-is": {
-        //   const targetType = this.translate(cond.powerTargetType, TARGETING);
-        //   return `used power targets type is ${not}: ${targetType}`;
-        // }
         case "weather-is": {
           const weather = this.translate(cond.weatherComparison, WEATHER_TYPES);
           return `weather is ${not}: ${weather}`;
@@ -169,51 +123,14 @@ export class ConditionalEffectPrinter {
           const weekday = this.translate(cond.days, DAYS);
           return `weekday is ${not} : ${weekday}`;
         }
-        // case "social-target-is": { const link = cond.socialLinkIdOrTarot ? (game.actors.get(cond.socialLinkIdOrTarot as PersonaActor["id"]) as PersonaActor)?.displayedName : "ERROR (social-target-is)";
-        //   return `social Target is ${not} ${link}`;
-        // }
-        // case "social-target-is-multi": {
-        //   const actors = multiCheckToArray(cond.socialLinkIdOrTarot)
-        //   .map( x=> x ? (game.actors.get(x as PersonaActor["id"]) as PersonaActor)?.displayedName ?? x : "ERROR (social-target-is-multi)");
-        //   return `social Target is ${not} ${actors.join(", ")}`;
-        // }
-        // case "shadow-role-is": {
-        //   const shadowRole = this.translate(cond.shadowRole, SHADOW_ROLE);
-        //   return `${target1} role is is ${not} ${shadowRole}`;
-        // }
-        // case "is-distracted":
-        //   return `${target1} is ${not} distracted`;
         case "active-scene-is":
           return `Active Scene is ${not} ${cond.sceneId}`;
         case "is-gm":
           return `User is ${not} GM`;
-        // case "has-item-in-inventory": {
-        //   switch (cond.itemCheck) {
-        //     case undefined:
-        //     case "specific-item": {
-        //       const item = PersonaDB.getItemById(cond.itemId);
-        //       return `${target1} ${not} has ${item?.name ?? "Unknown Item"} in Inventory`;
-        //     }
-        //     case "has-tag": {
-        //       const tagList= this.translate(cond.tagId, {
-        //         ...POWER_TAGS,
-        //         ...EQUIPMENT_TAGS
-        //       });
-        //       return `${target1} ${not} has item with tags: ${tagList}`;
-        //     }
-        //     default:
-        //       cond satisfies never;
-        //       return "ERROR (has-tag)";
-        //   }
-        // }
         case "creature-type-is": {
           const creatureType = this.translate(cond.creatureType, CREATURE_TYPE);
           return `${target1} is ${not} of creature type: ${creatureType}`;
         }
-        // case "power-slot-is": {
-        //   const slot = this.translate(cond.slotType, SLOTTYPES);
-        //   return `Power is ${not} of slot type: ${slot}`;
-        // }
         case "social-availability":
           switch (cond.socialTypeCheck) {
             case "relationship-type-check":
@@ -228,19 +145,9 @@ export class ConditionalEffectPrinter {
               cond satisfies never;
               return `ERROR (relationship-type-check)`;
           }
-        // case "has-creature-tag": {
-        //   const tags = this.translate(cond.creatureTag, CREATURE_TAGS);
-        //   return `${target1} ${not} has Tag: ${tags}`;
-        // }
         case "cameo-in-scene": {
           return `Scene ${not} has a cameo `;
         }
-        // case "arcana-is": {
-        //   const arcana = this.translate(cond.tarot, TAROT_DECK);
-        //   return `Arcana is ${not} ${arcana}`;
-        // }
-        // case "is-enemy":
-        //   return `${target1} is ${not} enemy of ${target2}`;
         case "logical-and": {
           const c1= this.printConditional(cond.comparison1 as NonDeprecatedPrecondition<Precondition>);
           const c2= this.printConditional(cond.comparison2 as NonDeprecatedPrecondition<Precondition>);
@@ -253,25 +160,6 @@ export class ConditionalEffectPrinter {
         }
         case "scene-clock-name-is":
           return `Scene Clock is named ${cond.clockName}`;
-        // case "is-within-ailment-range":
-        //   return `Attack Roll hits and is within ailment range`;
-        // case "is-within-instant-death-range":
-        //   return `Attack roll hits and is within instant death range`;
-        // case "using-meta-pod":
-        //   return `${target1} is using Meta Pod`;
-        // case "actor-exists":
-        //   return `${target1} is present in scene`;
-        // case "knows-power": {
-        //   const pwr = PersonaDB.allPowers().get(cond.powerId);
-        //   return `${target1} knows Power ${pwr?.displayedName ?? "UNKNOWN POWER"}`;
-        // }
-        // case "has-class": {
-        //   const classes = multiCheckToArray(cond.classId);
-        //   const CharClasses = classes
-        //   .map( id => PersonaDB.getClassById(id)?.name ?? "Unknown class")
-        //   .join(" ,");
-        //   return `${target1} has Class: ${CharClasses}`;
-        // }
         case "status-to-be-inflicted":
           return `Status ${this.translate(cond.status, STATUS_EFFECT_TRANSLATION_TABLE)} is about to be inflicted`;
         case "power-has":
