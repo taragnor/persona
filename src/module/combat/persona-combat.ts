@@ -893,9 +893,11 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     return 11;
   }
 
-  async skipBox(msg: string) {
+  async skipBox(msg: string, combatant: Combatant<ValidAttackers>) {
     if (await HTMLTools.confirmBox(msg, msg)) {
-      await this.nextTurn();
+      if (this.combatant == combatant) {
+        await this.nextTurn();
+      }
     }
   }
 
@@ -980,7 +982,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       const msg =  `${combatant.name} can't take actions normally because of ${debilitatingStatus.name}`;
       Msg.push(msg) ;
       if (actor.isShadow()) {
-        void this.skipBox(`${msg}. <br> Skip turn?`); //don't await this so it processes the rest of the code
+        void this.skipBox(`${msg}. <br> Skip turn?`, combatant); //don't await this so it processes the rest of the code
       }
     }
     const despair = actor.hasStatus('despair');
@@ -1037,7 +1039,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (this.forceAdvanceTurn) {
       await this.setForceEndTurn(comb.actor, false);
     }
-    await this.nextTurn();
+    if (this.combatant == comb) {
+      await this.nextTurn();
+    }
     return true;
   }
 
