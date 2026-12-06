@@ -88,6 +88,7 @@
 	</section>
 
 	{{#if (isGM) }}
+  {{#if data.secretNotes}}
 	<hr>
 	<div class="secret-notes">
 		<h3>GM Notes</h3>
@@ -95,6 +96,7 @@
 			{{data.secretNotes}}
 		</div>
 	</div>
+  {{/if}}
 	{{/if}}
 
 

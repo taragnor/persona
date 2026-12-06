@@ -116,6 +116,7 @@ export class HTMLTools {
 		});
 	}
 
+  /** asks if user wants to proceed, if not, returns true*/
   static async cancelBox(text: string, title : string = "Confirm Action", defaultYes = false) {
     const val = await this.confirmBox(title, text, defaultYes);
     return !val;

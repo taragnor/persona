@@ -668,7 +668,7 @@ export class PersonaRegion extends RegionDocument {
 
   formFields() {
     const data = this.regionData;
-    const div = $("<div>");
+    const div = $(`<div class="region-data-section">`);
     const fields= Object.keys(data).map( k=> this.formEntryField(k as keyof RegionData));
     for (const f of fields) {
       div.append(f);

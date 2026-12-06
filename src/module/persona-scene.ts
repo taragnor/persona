@@ -47,22 +47,22 @@ export class PersonaScene extends Scene {
 		let prob : keyof ProbabilityRate;
 		switch (true) {
       case diff <= -4:
-				prob= "rare";
+				prob = "rare";
         break;
 			case diff <= -3 :
-				prob= "rare-plus";
+				prob = "rare-plus";
 				break;
 			case diff == -2 :
-				prob= "normal";
+				prob = "normal";
 				break;
 			case diff == -1 :
-				prob= "normal";
+				prob = "normal";
 				break;
 			case diff == 0 :
-				prob= "normal";
+				prob = "normal";
 				break;
 			case diff == 1 :
-				prob= "normal-minus";
+				prob = "normal-minus";
 				break;
 			case diff == 2 :
 				prob = "rare-plus";
@@ -125,14 +125,6 @@ export class PersonaScene extends Scene {
         };
         const cond = ConditionalEffectC.createPreconditionOnly(shadow.system.encounter.conditions);
         return cond.testPreconditions(situation);
-        // const sourced = ConditionalEffectManager.getConditionals(shadow.system.encounter.conditions, null, shadow, null);
-        // return testPreconditions(sourced, situation, {
-        //   source: undefined,
-        //   realSource: undefined,
-        //   owner: shadow.accessor,
-        //   "_id": -1,
-        //   "creationId": -1,
-        // });
       });
     if (!PersonaCalendar.isStormy()) {
       encounterList = encounterList.filter( shadow => shadow.system.encounter.rareShadow != true);
