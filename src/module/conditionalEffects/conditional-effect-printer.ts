@@ -85,13 +85,18 @@ export class ConditionalEffectPrinter {
     }
 
     static translate<const T extends string>(items: MultiCheck<T> | T, translationTable?: Record<T, LocalizationString | string>) : string {
-      if (typeof items == "string")  {
-        return this._translate_sub(items, translationTable);
+      try {
+        if (typeof items == "string")  {
+          return this._translate_sub(items, translationTable);
+        }
+        return Object.entries(items)
+          .flatMap( ([k,v]) => v ? [k] : [])
+          .map( (x:T)=> this._translate_sub(x, translationTable))
+          .join(", ");
+      } catch (e) {
+        PersonaError.softFail(e as Error);
+        return "ERROR (TRANSLATE)";
       }
-      return Object.entries(items)
-        .flatMap( ([k,v]) => v ? [k] : [])
-        .map( (x:T)=> this._translate_sub(x, translationTable))
-        .join(", ");
     }
 
     private static _translate_sub<const T extends string>(item: T, translationTable?: Record<T, LocalizationString | string>) : string {
