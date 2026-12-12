@@ -45,7 +45,7 @@ const ACTIVE_BOOLEAN_COMPARISON_TARGET_LIST = [
 	"active-scene-is",
 	"is-gm",
 	// "has-item-in-inventory",
-	"creature-type-is",
+	// "creature-type-is",
 	"social-availability",
 	"logical-or",
 	"logical-and",
@@ -83,6 +83,7 @@ const DEPRECATED_BOOLEAN_COMPARISON_LIST = [
 	"shadow-role-is",
 	"target-owner-comparison",
 	"has-status",
+	"creature-type-is",
 	"is-shadow",
 	"is-pc",
 	"is-same-arcana",
@@ -128,6 +129,7 @@ const ACTOR_PROPERTY_SUBLIST_LIST = [
 	"knows-power",
 	"shadow-role-is",
 	"target-owner-comparison",
+  "creature-type-is",
 	"is-shadow",
 	"is-pc",
 	"is-same-arcana",
@@ -199,7 +201,8 @@ type NonDeprecatedBoolComparisons = BasicBComparisonPC | NonBasicBoolComparison 
 }
 
 type NonBasicBoolComparison =
-TagComparisonPC | FlagComparisonPC |   WeatherComparison | WeekdayComparison | SceneComparison | PlayerTypeCheckComparison | CreatureTypeCheckComparion | SocialComparison | BinaryLogicalComparison | SceneClockNameComparison | StatusInflictComparisonPC | PowerComparison | RollPropertyComparison | CombatComparison | SpecialComparion | ActorPropertyBooleanComparison;
+TagComparisonPC | FlagComparisonPC |   WeatherComparison | WeekdayComparison | SceneComparison | PlayerTypeCheckComparison | SocialComparison | BinaryLogicalComparison | SceneClockNameComparison | StatusInflictComparisonPC | PowerComparison | RollPropertyComparison | CombatComparison | SpecialComparion | ActorPropertyBooleanComparison;
+// | CreatureTypeCheckComparion 
 ;
 
 type PowerComparison = {
@@ -291,7 +294,7 @@ type ActorExistsComparison =  {
 };
 
 type DeprecatedBoolComparisons =
-	DeprecatedSimpleComparisons | PowerTypeComparison | PowerTypeComparisonPC | DeprecatedTagComparisons | SlotTypeComparison | DamageTypeComparisonPC | DeprecatedSingleTargetComparison | DeprecatedTwoTargetComparisons | ResistanceCheck | IsEnemyComparison | GeneralActorComparison | ActorExistsComparison | HasClassComparison | KnowsPowerComparison | ShadowRoleComparison   | TwoTargetComparison | StatusComparisonPC | HasItemCheckComparison | TargettedBComparisonPC | ArcanaComparison | SocialTargetIsComparison | SocialTargetIsComparisonMulti ;
+	DeprecatedSimpleComparisons | PowerTypeComparison | PowerTypeComparisonPC | DeprecatedTagComparisons | SlotTypeComparison | DamageTypeComparisonPC | DeprecatedSingleTargetComparison | DeprecatedTwoTargetComparisons | ResistanceCheck | IsEnemyComparison | GeneralActorComparison | ActorExistsComparison | HasClassComparison | KnowsPowerComparison | ShadowRoleComparison   | TwoTargetComparison | StatusComparisonPC | HasItemCheckComparison | TargettedBComparisonPC | ArcanaComparison | SocialTargetIsComparison | SocialTargetIsComparisonMulti | CreatureTypeCheckComparison;
 
 type DeprecatedSimpleComparisons = {
 	boolComparisonTarget: "is-critical" | "is-hit" | "is-within-ailment-range" | "is-within-instant-death-range" | "metaverse-enhanced" | "is-consumable"|	"in-combat";
@@ -301,6 +304,12 @@ type GeneralActorComparison = {
 	boolComparisonTarget: "is-pc" | "is-shadow" | "using-meta-pod",
 	conditionTarget: ConditionTarget,
 };
+
+type CreatureTypeCheckComparison = {
+	boolComparisonTarget : "creature-type-is",
+	conditionTarget: ConditionTarget,
+	creatureType: MultiCheck<CreatureType>,
+}
 
 type SceneClockNameComparison = {
 	boolComparisonTarget: "scene-clock-name-is";
@@ -372,11 +381,11 @@ type ShadowRoleComparison = {
 	shadowRole: ShadowRole | MultiCheck<ShadowRole>,
 }
 
-type CreatureTypeCheckComparion = {
-	boolComparisonTarget : "creature-type-is",
-	conditionTarget: ConditionTarget,
-	creatureType: MultiCheck<CreatureType>,
-}
+// type CreatureTypeCheckComparion = {
+// 	boolComparisonTarget : "creature-type-is",
+// 	conditionTarget: ConditionTarget,
+// 	creatureType: MultiCheck<CreatureType>,
+// }
 
 export type SingleTargetComparison = {
 	boolComparisonTarget: "is-shadow" | "is-pc" | "is-same-arcana";
@@ -579,6 +588,12 @@ type ActorPropertyItems = {
     conditionTarget : ConditionTarget,
     socialLinkIdOrTarot : SocialLinkIdOrTarot,
   }
+  | {
+    actorProperty : "creature-type-is",
+    conditionTarget: ConditionTarget,
+    creatureType: MultiCheck<CreatureType>,
+  }
+
 ;
 
 

@@ -343,6 +343,13 @@ export class PreconditionConverter {
           conditionTarget: "cameo",
           ___deprecated: undefined,
         };
+      case "creature-type-is":
+        return {
+          ...cond,
+          boolComparisonTarget: "actor-property",
+          actorProperty: cond.boolComparisonTarget,
+          ___deprecated: undefined,
+        };
       default:
         return cond;
     }

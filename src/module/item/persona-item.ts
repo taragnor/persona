@@ -1104,7 +1104,7 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
   powerCostString_Shadow(this: Power, persona: Persona) : string {
     const costs : string[] = [];
     let required: number, cost: number;
-    if (this.parent instanceof PersonaActor) {
+    if (this.parent instanceof PersonaActor && this.system.customCost == true) {
       required = this.system.energy.required;
       cost = this.system.energy.cost;
     } else {

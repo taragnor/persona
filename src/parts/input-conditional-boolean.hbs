@@ -153,11 +153,13 @@
 </div>
 {{/if}}
 
+{{#if false}}
 {{#if (eq cond.boolComparisonTarget  "creature-type-is")}}
 <select name="{{strcat namePrefix 'conditionTarget'}}">
 	{{selectOptions POWERSTUFF.CONDITION_TARGETS localize=true selected=cond.conditionTarget}}
 </select>
 {{multicheck (strcat namePrefix 'creatureType') POWERSTUFF.CREATURE_TYPE checked=cond.creatureType localize=true}}
+{{/if}}
 {{/if}}
 
 {{#if (eq cond.boolComparisonTarget  "power-slot-is")}}

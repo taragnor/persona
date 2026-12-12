@@ -127,10 +127,10 @@ export class ConditionalEffectPrinter {
           return `Active Scene is ${not} ${cond.sceneId}`;
         case "is-gm":
           return `User is ${not} GM`;
-        case "creature-type-is": {
-          const creatureType = this.translate(cond.creatureType, CREATURE_TYPE);
-          return `${target1} is ${not} of creature type: ${creatureType}`;
-        }
+        // case "creature-type-is": {
+        //   const creatureType = this.translate(cond.creatureType, CREATURE_TYPE);
+        //   return `${target1} is ${not} of creature type: ${creatureType}`;
+        // }
         case "social-availability":
           switch (cond.socialTypeCheck) {
             case "relationship-type-check":
@@ -246,6 +246,10 @@ export class ConditionalEffectPrinter {
           const actors = multiCheckToArray(cond.socialLinkIdOrTarot)
           .map( x=> x ? (game.actors.get(x as PersonaActor["id"]) as PersonaActor)?.displayedName ?? x : "ERROR (social-target-is-multi)");
           return `social Target is ${not} ${actors.join(", ")}`;
+        }
+        case "creature-type-is": {
+          const creatureType = this.translate(cond.creatureType, CREATURE_TYPE);
+          return `${target1} is ${not} of creature type: ${creatureType}`;
         }
         default:
           cond satisfies never;

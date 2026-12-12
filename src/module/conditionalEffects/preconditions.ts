@@ -650,11 +650,11 @@ function getBoolTestState(condition: PreconditionType & {type: "boolean"}, situa
       return user?.isGM ?? undefined;
     }
 
-    case "creature-type-is": {
-      const target = getSubjectActors(condition, situation,  "conditionTarget", ownershipInfo)[0];
-      if (!target) {return undefined;}
-      return multiCheckContains(condition.creatureType, [target.system.creatureType]);
-    }
+    // case "creature-type-is": {
+    //   const target = getSubjectActors(condition, situation,  "conditionTarget", ownershipInfo)[0];
+    //   if (!target) {return undefined;}
+    //   return multiCheckContains(condition.creatureType, [target.system.creatureType]);
+    // }
 
     case "social-availability": {
       return resolveSocialAvailabilityCheck(condition, situation, ownershipInfo);
@@ -832,6 +832,12 @@ function ActorBooleanComparison (condition: PreconditionType & BooleanComparison
       if (!target) { return undefined; }
       const actors= multiCheckToArray(condition.socialLinkIdOrTarot) as SocialLinkIdOrTarot[];
       return actors.some(actor => getSocialLinkTarget(actor, situation, ownershipInfo.source) == target);
+    }
+
+    case "creature-type-is": {
+      const target = getSubjectActors(condition, situation,  "conditionTarget", ownershipInfo)[0];
+      if (!target) {return undefined;}
+      return multiCheckContains(condition.creatureType, [target.system.creatureType]);
     }
 
     default:
