@@ -240,7 +240,7 @@ private static _powerStuffBase: Record<string, unknown>;
     const ROOMMODS = Object.fromEntries(PersonaDB.getSceneAndRoomModifiers().map( mod => [mod.id, mod.name]));
     const SHADOW_SUMMONS = Object.fromEntries(
       PersonaDB.shadows()
-      .filter( sh => !sh.isBossOrMiniBossType() && !sh.hasRole(['solo', 'treasure-shadow']) && !sh.isCompendiumEntry && !sh.isPersona())
+      .filter( sh => !sh.isBossOrMiniBossType(true) && !sh.hasRole(['solo', 'treasure-shadow']) && !sh.isCompendiumEntry && !sh.isPersona())
       .sort( (a,b) => a.name.localeCompare(b.name))
       .map (sh => [sh.id, sh.name])
     );

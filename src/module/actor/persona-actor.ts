@@ -3021,11 +3021,12 @@ hasDefenderAura(): boolean {
   return this.statuses.has("sticky");
 }
 
-isBossOrMiniBossType() : boolean {
+isBossOrMiniBossType(allowMinion = false) : boolean {
   if (this.system.type != "shadow") {return false;}
   const bossRoles : Shadow["system"]["role"][] = [
-    "miniboss", "boss", "solo", "boss-minion",
+    "miniboss", "boss", "solo"
   ];
+  if (!allowMinion) {bossRoles.push("boss-minion");}
   return bossRoles.some( role => this.hasRole(role));
 }
 

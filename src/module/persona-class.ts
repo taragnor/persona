@@ -192,6 +192,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
         && !power.isFollowUpMove(this)
         && !power.isMinorActionItem()
         && !power.isTheurgy()
+        && !power.isNavigator()
       );
   }
 
@@ -718,8 +719,11 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
     return mainModsList;
   }
 
-  get navigatorSkills() : Power [] {
-    return this.source.navigatorSkills;
+  get navigatorSkills() : readonly Power [] {
+    return [
+      ...this.source.navigatorSkills,
+      ...this.bonusPowers.filter( x=> x.isNavigator()),
+    ];
   }
 
   get theurgies() : Power[] {
@@ -925,13 +929,16 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
 
   elemResist(type: Exclude<DamageType, "by-power">): ResistStrength {
     switch (type) {
-      case "untyped":  case "none":
+        case "none":
       case "all-out":
         return "normal";
       case "healing":
         return "absorb";
+      default:
+        break;
     }
-    let baseResist = this.resists[type] ?? "normal";
+    const resistType = type as keyof typeof this.resists;
+    let baseResist = this.resists[resistType] ?? "normal";
     if (this.user.hasTag("inverted-resistances") && baseResist != "normal") {
       baseResist = baseResist == "weakness" ? "reflect": "weakness";
     }
