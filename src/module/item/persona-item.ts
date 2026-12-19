@@ -619,7 +619,7 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
 
   isFollowUpMove(this: UsableAndCard, _persona: N<Persona>): boolean {
     if (!this.isTrulyUsable()) {return false;}
-    return this.hasTag('follow-up', null);
+    return this.hasTag(['follow-up', 'end-turn-follow-up'], null);
   }
 
   isDefensive(): boolean {
@@ -1009,9 +1009,15 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
     return conditions.testPreconditions(situation);
   }
 
-  testFollowUpPrereqs(this: UsableAndCard, situation: Situation, user: PersonaActor): boolean {
-    return this.testTeamworkPrereqs(situation, user);
-  }
+  // testFollowUpPrereqs(this: UsableAndCard, situation: Situation, user: ValidAttackers): boolean {
+  //   const hasBonusAction = user.effects
+  //     .find( eff=> eff.statuses.has("bonus-action"));
+  //   if (!this.hasTag("end-turn-follow-up", user)
+  //     && !hasBonusAction) {
+  //     return false;
+  //   }
+  //   return this.testTeamworkPrereqs(situation, user);
+  // }
 
   static getAllGrantedPowers (eff: ConditionalEffectC, user: ValidAttackers, situation ?: Situation) : Power[] {
     if (!situation) {
@@ -1695,6 +1701,7 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
 
   isFreeAction(this: UsableAndCard, persona: N<Persona>) : boolean {
     if (this.isSkillCard()) {return true;}
+    if (this.isFollowUpMove(persona) && this.hasTag("end-turn-follow-up", persona)) {return true;}
     return this.hasTag("free-action", persona);
   }
 

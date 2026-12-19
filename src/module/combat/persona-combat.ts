@@ -932,7 +932,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (!game.user.isGM) {
       PersonaError.softFail("Player runing endTurn Fucntion");
     }
-    // this.onCombatantSwitch();
     console.log(`Ending ${combatant.name}'s turn`);
     const actor = combatant.actor;
     if (!actor || !actor.isOwner) {return;}
@@ -1015,7 +1014,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (!power) {return;}
     const comb = this.combatant;
     if (!comb || !PersonaCombat.isPersonaCombatant(comb)) {return;}
-    if ( await this.checkFollowUpAction(attacker, result?.options?.activationRoll ?? -1)) {
+    if ( await this.checkFollowUpAction(attacker,result?.options?.activationRoll ?? -1, power)) {
       return;
     }
     if (comb?.token == attacker) {
@@ -1062,12 +1061,12 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     return ret;
   }
 
-  async checkFollowUpAction(attacker: PToken, activationRoll: number ) {
-    const status = attacker.actor.effects
-      .find( eff=> eff.statuses.has("bonus-action"));
-    if (status && activationRoll > 0) {
-      await this.followUp.onFollowUpAction(attacker, activationRoll);
-      return true;
+  async checkFollowUpAction(attacker: PToken, activationRoll: number, power: UsableAndCard ) : Promise<boolean> {
+    // const status = attacker.actor.effects
+    //   .find( eff=> eff.statuses.has("bonus-action"));
+    if (power.isSkillCard()) {return false;}
+    if (activationRoll > 0) {
+      return await this.followUp.onFollowUpAction(attacker, power as Usable, activationRoll);
     }
     return false;
   }
@@ -1121,9 +1120,12 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     return await ChatMessage.create(messageData, {});
   }
 
-  hasRunOutOfActions(combatant: Combatant<ValidAttackers>) : boolean {
-    if (!combatant.actor) {return false;}
-    const moreActions = combatant.actor.actionsRemaining || combatant.actor.hasStatus('bonus-action');
+  hasRunOutOfActions(guy: Combatant<ValidAttackers> | ValidAttackers) : boolean {
+    if (guy instanceof Combatant) {
+      if (!guy.actor) { return false;}
+      guy = guy.actor;
+    }
+    const moreActions = guy.actionsRemaining || guy.hasStatus('bonus-action');
     const shouldEndTurn =
       (
         !moreActions

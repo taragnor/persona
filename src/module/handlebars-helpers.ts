@@ -612,20 +612,22 @@ export class PersonaHandleBarsHelpers {
       PersonaError.softFail("Invalid object passsed to getCreatureTagList handlebars helper");
       return [];
     },
-    "hasTag": function (source: PersonaActor | PersonaItem, tagName: string) : boolean {
-      if (typeof tagName != "string") {return false;}
-      switch (true) {
-        case source instanceof PersonaActor :{
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return source.tags.hasTag(tagName as any);
+    "hasTag": function (source: PersonaActor | PersonaItem, ...tagNames: unknown[]) : boolean {
+      return tagNames.some( tagName => {
+        if (typeof tagName != "string") {return false;}
+        switch (true) {
+          case source instanceof PersonaActor :{
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            return source.tags.hasTag(tagName as any);
+          }
+          case source instanceof PersonaItem: {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
+            return (source as Usable).hasTag(tagName as any, null);
+          }
+          default:
+            return false;
         }
-        case source instanceof PersonaItem: {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
-          return (source as Usable).hasTag(tagName as any, null);
-        }
-        default:
-          return false;
-      }
+      });
     },
 
     "getEventTagList": function (event: SocialCard["system"]["events"][number]) {

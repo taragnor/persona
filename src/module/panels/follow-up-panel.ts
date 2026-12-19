@@ -6,16 +6,18 @@ import {PersonaPanel} from "./sub-panel.js";
 export class FollowUpPanel extends PersonaPanel {
 
   followUps: FollowUpActionData[] = [];
-  activationRoll: number = -1;;
+  activationRoll: number = -1;
+  allowActAgain :boolean = true;
 
   constructor() {
     super ("follow-up-panel");
   }
 
   protected override buttonConfig() {
+    const noActionLabel = this.allowActAgain ? "Act Again" : "No Follow-Up";
     return [
       {
-        label: "Act Again",
+        label: noActionLabel,
         onPress: () => this._noFollowUp(),
       }
     ];
@@ -26,17 +28,17 @@ export class FollowUpPanel extends PersonaPanel {
     await this.pop();
   }
 
-  async setFollowUps(data: FollowUpActionData[], activationRoll: number) {
+  async setFollowUps(data: FollowUpActionData[], activationRoll: number, allowActAgain : boolean) {
     this.followUps = data;
     if (data.length > 0) {
       await this.updatePanel();
     }
     this.activationRoll = activationRoll;
+    this.allowActAgain = allowActAgain;
   }
 
   override activateListeners(html: JQuery) {
     super.activateListeners(html);
-    // html.find(".act-again").on("click", (ev) => void this._onReturnToMainButton(ev));
     PersonaCombat.combat?.followUp.activateListeners(html);
   }
 

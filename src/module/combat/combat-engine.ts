@@ -164,15 +164,12 @@ export class CombatEngine {
           await attacker.actor.expendAction();
         }
       }
-      await attacker.actor.removeStatusesOfType("out-of-turn-action");
       await finalizedResult.toMessage(power.name, attacker.actor);
-      if (!options.simulated) {
-        void attacker.actor.voicelines.onEvent("post-attack", {
-          targets: targets.map( x=> x.actor),
-          usedPower: power.isUsableType() ? power : undefined,
-        });
-        Hooks.callAll("usedPower", attacker, power, finalizedResult);
-      }
+      void attacker.actor.voicelines.onEvent("post-attack", {
+        targets: targets.map( x=> x.actor),
+        usedPower: power.isUsableType() ? power : undefined,
+      });
+      Hooks.callAll("usedPower", attacker, power, finalizedResult);
       await this.postActionCleanup(attacker, finalizedResult);
       this.clearPendingResult();
       return finalizedResult;
@@ -222,6 +219,7 @@ export class CombatEngine {
   }
 
   async postActionCleanup(attacker: PToken, result: FinalizedCombatResult ) {
+    await attacker.actor.removeStatusesOfType("out-of-turn-action");
     await attacker.actor.onFinishAction();
     await sleep(1250); //wait for extra action status?
     if (PersonaCombat.combat && !PersonaCombat.combat.isSocial) {
@@ -1204,29 +1202,7 @@ export class CombatEngine {
   }
 
   async checkPowerPreqs(attacker: PToken, power: UsableAndCard) : Promise<boolean> {
-    const combat = this.combat;
-    if (combat) {
-      if (!combat.turnCheck(attacker)) {
-        if (!game.user.isGM) {
-          ui.notifications.warn("It's not your turn!");
-          return false;
-        } else {
-          if (!await HTMLTools.confirmBox('Out of turn Action', "It's not your turn, act anyway?")) {
-            return false;
-          }
-        }
-      }
-      if (!combat.isSocial && combat?.outOfActions(attacker)) {
-        if (!game.user.isGM) {
-          ui.notifications.warn("You are out of actions");
-          return false;
-        } else {
-          if (!await HTMLTools.confirmBox('You are out of actions', "You are out of actions, act anyway?")) {
-            return false;
-          }
-        }
-      }
-    }
+    if (await this.checkTurnLegality(attacker, power) == false) {return false;}
     if (!attacker.actor.persona().canPayActivationCost(power)) {
       ui.notifications.notify("You can't pay the activation cost for this power");
       return false;
@@ -1234,6 +1210,33 @@ export class CombatEngine {
     if (!attacker.actor.persona().canUsePower(power, true)) {
       ui.notifications.notify("You can't Use this power");
       return false;
+    }
+    return true;
+  }
+
+  async checkTurnLegality(attacker: PToken, power: UsableAndCard) : Promise<boolean> {
+    const combat = this.combat;
+    if (!combat) { return true;}
+    if (!combat.turnCheck(attacker)) {
+      if (!game.user.isGM) {
+        ui.notifications.warn("It's not your turn!");
+        return false;
+      } else {
+        if (!await HTMLTools.confirmBox('Out of turn Action', "It's not your turn, act anyway?")) {
+          return false;
+        }
+      }
+    }
+    if (combat.isSocial) {return true;}
+    if (!power.hasTag("end-turn-follow-up", attacker.actor) && combat?.outOfActions(attacker)) {
+      if (!game.user.isGM) {
+        ui.notifications.warn("You are out of actions");
+        return false;
+      } else {
+        if (!await HTMLTools.confirmBox('You are out of actions', "You are out of actions, act anyway?")) {
+          return false;
+        }
+      }
     }
     return true;
   }

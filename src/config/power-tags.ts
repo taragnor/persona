@@ -25,6 +25,7 @@ export const POWER_TYPE_TAGS = [
 	"downtime",
 	"downtime-minor",
 	"follow-up",
+	"end-turn-follow-up",
 	"mandatory",
 	"summon",
 	"passive",

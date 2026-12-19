@@ -505,6 +505,7 @@
 	"persona.power.tag.consumable": "Consumable Item",
 	"persona.power.tag.reusable": "Reusable Item",
 	"persona.power.tag.follow-up": "Follow-Up",
+	"persona.power.tag.end-turn-follow-up": "Follow Up (End Turn)",
 	"persona.power.tag.mandatory": "Mandatory",
 	"persona.power.tag.summon": "Summoning",
 	"persona.power.tag.swappable": "Swappable",
