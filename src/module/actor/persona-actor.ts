@@ -3855,7 +3855,6 @@ isAvailablePartyMember(this: NPCAlly) : boolean {
   if (this.inActiveParty) {return false;}
   if (this.hasStatus(["exhausted", "jailed", "crippled"])) {return false;}
   return true;
-
 }
 
 get startingLevel() : number {

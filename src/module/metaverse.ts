@@ -200,8 +200,6 @@ export class Metaverse {
       return `${ally.name} (${status})`;
       }
     return `${ally.name}`;
-
-
   }
 
   private static async _chooseAlly(skipVote = false) : Promise<U<NPCAlly>> {
