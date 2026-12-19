@@ -96,6 +96,16 @@ export class CombatPanel extends PersonaPanel {
         },
         visible: () => this.combat != undefined && this.mode == "main" && game.user.isGM && this.target != undefined,
 
+      } , {
+        label: "Swap Ally (GM only)",
+        onPress: async () => {
+          if (await HTMLTools.cancelBox("Prompt PCs to choose new Ally?")) {return;}
+          await Metaverse.chooseAlly();
+        },
+        visible: () => this.combat != undefined && this.mode == "overview" && game.user.isGM,
+
+
+
       }
     ];
   }

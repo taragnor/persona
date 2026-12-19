@@ -173,33 +173,46 @@ export class Metaverse {
     }
   }
 
-  static async chooseAlly() : Promise<U<NPCAlly>> {
+  static async chooseAlly(skipVote = false) : Promise<U<NPCAlly>> {
     try {
-      if (!game.users.contents.some( user=> !user.isGM && user.active)) {
-        const obj = Object.fromEntries(
-          PersonaDB.NPCAllies().map ( x=> [x.name, x])
-        );
-        const allyName = await HTMLTools.singleChoiceBox(obj);
-        if (!allyName) {return undefined;}
-        const ally = obj[allyName];
-        await ally.setAsActivePartyMember();
-        return ally;
+      const oldAlly = PersonaDB.activePCParty()
+        .find( x=> x.isNPCAlly());
+      skipVote ||= game.users.contents.some( user=> !user.isGM && user.active);
+      const newAlly = await this._chooseAlly(skipVote);
+      const combat = PersonaCombat.combat;
+      if (combat && !combat.isSocial && oldAlly && newAlly) {
+        await combat?.swapCharacter(oldAlly, newAlly);
       }
-      const alliesNames = PersonaDB.NPCAllies()
-        .map (x=> x.name);
-      const dialog = new VotingDialog(alliesNames, "NPC Ally Selection");
-      const choice = await dialog.majorityVote();
-      if (!PersonaDB.activePCParty().find (x=> x.name == choice)) {
-        const newAlly = PersonaDB.NPCAllies().find( npc=> npc.name == choice);
-        if (!newAlly) {
-          PersonaError.softFail(`Can't activate ${choice} as this NPC could not be found`);
-          return;
-        }
-        await newAlly.setAsActivePartyMember();
-        return newAlly;
-      }
+      return newAlly;
     } catch (e) {
       PersonaError.softFail(e as Error);
+      return undefined;
+    }
+  }
+
+  private static async _chooseAlly(skipVote = false) : Promise<U<NPCAlly>> {
+    if (skipVote) {
+      const obj = Object.fromEntries(
+        PersonaDB.NPCAllies().map ( x=> [x.name, x])
+      );
+      const allyName = await HTMLTools.singleChoiceBox(obj);
+      if (!allyName) {return undefined;}
+      const ally = obj[allyName];
+      await ally.setAsActivePartyMember();
+      return ally;
+    }
+    const alliesNames = PersonaDB.NPCAllies()
+    .map (x=> x.name);
+    const dialog = new VotingDialog(alliesNames, "NPC Ally Selection");
+    const choice = await dialog.majorityVote();
+    if (!PersonaDB.activePCParty().find (x=> x.name == choice)) {
+      const newAlly = PersonaDB.NPCAllies().find( npc=> npc.name == choice);
+      if (!newAlly) {
+        PersonaError.softFail(`Can't activate ${choice} as this NPC could not be found`);
+        return;
+      }
+      await newAlly.setAsActivePartyMember();
+      return newAlly;
     }
   }
 

@@ -459,7 +459,7 @@ export class ConsequenceApplier {
       case "swap-teammate-in-combat": {
         const oldAlly = PersonaDB.activePCParty()
         .find( x=> x.isNPCAlly());
-        const newAlly = await Metaverse.chooseAlly();
+        const newAlly = await Metaverse.chooseAlly(true);
         if (Metaverse.getPhase() != "combat") {
           return;
         }
@@ -467,7 +467,7 @@ export class ConsequenceApplier {
           PersonaError.softFail("Something went wrong with the selection");
           return;
         }
-        await PersonaCombat.combat?.swapCharacter(oldAlly, newAlly);
+        // await PersonaCombat.combat?.swapCharacter(oldAlly, newAlly);
         break;
       }
       case "flip-buffs": {
