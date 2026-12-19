@@ -2262,6 +2262,10 @@ removeFromCombat(comb: U<PersonaCombatant | ValidAttackers>) : Promise<void> {
 }
 
 async swapCharacter(actorToBeReplaced: ValidAttackers, newActor: ValidAttackers) {
+  if (!game.user.isGM) {
+    PersonaError.softFail("Attempt to access swapCharacter by non-GM");
+    return;
+  }
   const combs = this.getCombatantsByActor(actorToBeReplaced);
   if (combs.length != 1) {
     throw new PersonaError("Unexpected Result");
