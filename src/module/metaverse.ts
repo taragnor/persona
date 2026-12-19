@@ -177,7 +177,7 @@ export class Metaverse {
     try {
       const oldAlly = PersonaDB.activePCParty()
         .find( x=> x.isNPCAlly());
-      skipVote ||= game.users.contents.some( user=> !user.isGM && user.active);
+      skipVote ||= !game.users.contents.some( user=> !user.isGM && user.active);
       const newAlly = await this._chooseAlly(skipVote);
       const combat = PersonaCombat.combat;
       if (combat && !combat.isSocial && oldAlly && newAlly) {
@@ -190,10 +190,27 @@ export class Metaverse {
     }
   }
 
+  private static _recruitNPCName(ally: NPCAlly) : string {
+    let status = "";
+    switch (true) {
+      case ally.hasStatus("tired"): status = "tired"; break;
+      case ally.hasStatus("fatigued"): status = "fatigued"; break;
+    }
+    if (status.length) {
+      return `${ally.name} (${status})`;
+      }
+    return `${ally.name}`;
+
+
+  }
+
   private static async _chooseAlly(skipVote = false) : Promise<U<NPCAlly>> {
+    const availableAllies = PersonaDB.NPCAllies()
+    .filter( ally=> ally.isAvailablePartyMember());
     if (skipVote) {
       const obj = Object.fromEntries(
-        PersonaDB.NPCAllies().map ( x=> [x.name, x])
+        availableAllies
+        .map ( x=> [this._recruitNPCName(x), x])
       );
       const allyName = await HTMLTools.singleChoiceBox(obj);
       if (!allyName) {return undefined;}
@@ -201,7 +218,7 @@ export class Metaverse {
       await ally.setAsActivePartyMember();
       return ally;
     }
-    const alliesNames = PersonaDB.NPCAllies()
+    const alliesNames = availableAllies
     .map (x=> x.name);
     const dialog = new VotingDialog(alliesNames, "NPC Ally Selection");
     const choice = await dialog.majorityVote();

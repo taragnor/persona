@@ -1527,13 +1527,16 @@ export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, Persona
     return PersonaDB.allPowers().get(id);
   }
 
-  hasStatus (id: StatusEffectId) : boolean {
-    if (this.isNPC() && this.getNPCAllyProxy()) {
-      if (this.getNPCAllyProxy()?.hasStatus(id)) {
-        return false;
+  hasStatus (ids: StatusEffectId | StatusEffectId[]) : boolean {
+    if (!Array.isArray(ids)) {ids = [ids];}
+    return ids.some( id => {
+      if (this.isNPC() && this.getNPCAllyProxy()) {
+        if (this.getNPCAllyProxy()?.hasStatus(id)) {
+          return false;
+        }
       }
-    }
-    return this.effects.contents.some( eff => eff.statuses.has(id));
+      return this.effects.contents.some( eff => eff.statuses.has(id));
+    });
   }
 
   getStatusesWithSubTag(subTags: Tag[] | Tag["id"][]) : PersonaAE[] {
@@ -3844,6 +3847,15 @@ async setAsActivePartyMember(this : NPCAlly)  {
   }
   await this.update( {"system.isInActiveParty": true});
   await Logger.sendToChat( `${this.name} set as Active NPC Ally`);
+}
+
+isAvailablePartyMember(this: NPCAlly) : boolean {
+  if (this == PersonaDB.getNavigator()) {return false;}
+  if (!this.hasPlayerOwner) {return false;}
+  if (this.inActiveParty) {return false;}
+  if (this.hasStatus(["exhausted", "jailed", "crippled"])) {return false;}
+  return true;
+
 }
 
 get startingLevel() : number {

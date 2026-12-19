@@ -122,7 +122,6 @@ export class CombatPanel extends PersonaPanel {
       return;
     }
     await this.setMode("main", combatant.token);
-    // await this.setTarget(combatant.token);
   }
 
   get allowGMPCControl () {
@@ -390,7 +389,10 @@ export class CombatPanel extends PersonaPanel {
   async setMode( mode: CombatPanel["mode"], target ?: PToken): Promise<void>{
     await PersonaDB.waitUntilLoaded();
     this.mode = mode;
-    // await this._setTarget(target);
+    if (target && this.combat?.getCombatantsByToken(target).length == 0) {
+      //exits if the token selected isn't a combatant in the combat
+      return;
+    }
     switch (mode) {
       case "main":
         await this._setTarget(target);
