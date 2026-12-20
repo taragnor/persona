@@ -69,7 +69,6 @@ export class TriggeredEffect {
       triggers.push(...PowerTriggers);
     }
     if (checkSituationProp(situation, "target")) {
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
       const target = PersonaDB.findActor(situation.target as UniversalActorAccessor<ValidAttackers | NPC>);
         const targetTriggers  = target.triggersOn(trigger, "defensive");
         triggers.push(...targetTriggers);
@@ -77,7 +76,7 @@ export class TriggeredEffect {
     if (checkSituationProp(situation, "item")) {
       const item = PersonaDB.findItem(situation.item);
       const user = situation.user ? PersonaDB.findActor(situation.user) : null;
-      const itemTriggers= item.getTriggeredEffects(user, {triggerType: trigger});
+      const itemTriggers = item.getTriggeredEffects(user, {triggerType: trigger});
       triggers.push(...itemTriggers);
     }
     if (!actor) {

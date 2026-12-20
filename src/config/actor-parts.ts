@@ -272,8 +272,8 @@ export function shadowOnlyCombatAbilities() {
 	 return {
 			builtInPersona: new bool(),
 			energy: new sch({
-				 value: new num({initial: 0, integer: true, min: -10, max: 20}),
-				 max: new num({initial: 10, integer: true, min:1, max:20}),
+				 value: new num({initial: 0, integer: true, min: -10, max: 100}),
+				 max: new num({initial: 10, integer: true, min:1, max:100}),
 			}),
 			wpndmg: new sch({
 				 low: new num({integer:true, min:0, initial:1}),

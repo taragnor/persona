@@ -101,7 +101,7 @@ export class FollowUpManager {
   }
 
   teamWorkActions(combatant: PersonaCombatant, activationRoll: number) : FollowUpActionData[] {
-    const allies = this.combat.getAllies(combatant as Combatant<ValidAttackers>)
+    const allies = this.combat.getAllies(combatant)
       .filter (ally => ally.actor?.canTakeFollowUpAction());
     const validTeamworkMoves : FollowUpActionData[] = allies
       .flatMap( ally => {
@@ -139,29 +139,7 @@ export class FollowUpManager {
 
   personalFollowUps(combatant: PersonaCombatant, activationRoll: number, originalPower: Usable): FollowUpActionData[] {
     const followUps : FollowUpActionData[] = this.getUsableFollowUps(combatant, activationRoll, originalPower)
-    .map (pwr => FollowUpManager.legalTargetCheck(combatant, pwr))
-      // .map( pwr=> {
-      //   const legalTargets = pwr.targeting().getValidTargetsFor(combatant);
-      //   if (legalTargets.length == 0) { return undefined; }
-      //   const targetNames = legalTargets
-      //     .map (x=> x.name)
-      //     .join (" ,");
-      //   if (pwr.requiresTargetSelection()) {
-      //     return {
-      //       combatant: combatant,
-      //       power: pwr,
-      //       type: "power",
-      //       targetChoices: legalTargets,
-      //       name: `${pwr.name}`,
-      //     } satisfies FollowUpActionData;
-      //   }
-      //   return {
-      //     type : "area-power",
-      //     power: pwr,
-      //     combatant: combatant,
-      //     name: `${pwr.name} (${targetNames})`,
-      //   } satisfies FollowUpActionData;
-      // })
+      .map (pwr => FollowUpManager.legalTargetCheck(combatant, pwr))
       .filter (x=> x != undefined);
     return followUps;
   }

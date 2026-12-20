@@ -33,7 +33,7 @@ import {PersonaSounds} from "./persona-sounds.js";
 export class Metaverse {
   static lastCrunch : number = 0;
 
-  static async generateMementos(lvl : number, squares ?: number, stepDebug =false) {
+  static async generateMementos(lvl : number, squares ?: number, stepDebug = false) {
     if (!game.user.isGM) {return;}
     await PersonaDB.waitUntilLoaded();
     if (lvl < 0) {
@@ -70,7 +70,7 @@ export class Metaverse {
     return gen;
   }
 
-  static async generateTower(lvl : number, squares ?: number, stepDebug =false) {
+  static async generateTower(lvl : number, squares ?: number, stepDebug = false) {
     if (!game.user.isGM) {return;}
     await PersonaDB.waitUntilLoaded();
     if (lvl < 0) {
@@ -198,13 +198,13 @@ export class Metaverse {
     }
     if (status.length) {
       return `${ally.name} (${status})`;
-      }
+    }
     return `${ally.name}`;
   }
 
   private static async _chooseAlly(skipVote = false) : Promise<U<NPCAlly>> {
     const availableAllies = PersonaDB.NPCAllies()
-    .filter( ally=> ally.isAvailablePartyMember());
+    .filter( ally => ally.isAvailablePartyMember());
     if (skipVote) {
       const obj = Object.fromEntries(
         availableAllies
@@ -235,8 +235,8 @@ export class Metaverse {
     const party = PersonaDB.activePCParty();
     const dialog = new OwnedActorChoiceDialog(party, {
       "podChoice": {
-        "label": "Using Pod",
-        "type": "string",
+        label: "Using Pod",
+        type: "string",
         choices : ["undecided", "yes", "no" ],
         default : "undecided",
       },

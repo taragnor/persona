@@ -6,6 +6,21 @@
     </label>
     {{persona.user.armorRating}}
   </div>
+  {{#if (isShadow persona)}}
+  <div>
+    <label>
+      Energy Per Turn:
+    </label>
+    {{persona.user.shadowEnergyGain}}
+  </div>
+  <div>
+    <label>
+      Starting Energy:
+    </label>
+    {{persona.user.startingEnergy}}
+  </div>
+  {{/if}}
+
 </div>
 <div class="defenses">
   {{#each CONST.REAL_DEFENSE_TYPES as |locName systemName|}}

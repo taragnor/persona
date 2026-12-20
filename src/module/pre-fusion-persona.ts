@@ -5,7 +5,6 @@ import {PCSheet} from "./actor/sheets/pc-sheet.js";
 import {FusionAnimation} from "./animation/persona-merge.js";
 import {ActorConverters} from "./converters/actorConverters.js";
 import {Persona} from "./persona-class.js";
-import {PersonaCompendium} from "./persona-compendium.js";
 import {PersonaDB} from "./persona-db.js";
 import {PersonaError} from "./persona-error.js";
 import {PersonaSockets} from "./persona.js";

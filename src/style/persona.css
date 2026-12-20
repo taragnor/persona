@@ -2577,6 +2577,11 @@ ul.recipe-list {
   flex-wrap: wrap;
 }
 
+.DR-section * {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
 .tab.region-appearance {
   overflow-y: auto;
 }

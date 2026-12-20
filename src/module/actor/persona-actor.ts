@@ -3583,10 +3583,11 @@ async addCreatureTag(tag ?: Tag) : Promise<void> {
 
 async onAddToCombat() {
   if (!game.user.isGM || !this.isShadow()) {return;}
-  await this.setEnergy(this.startingEnergy());
+  await this.setEnergy(this.startingEnergy);
 }
 
-startingEnergy(this: Shadow) : number {
+get startingEnergy() : number {
+  if (!this.isShadow()) {return 0;}
   const sit : Situation = {
     user: this.accessor,
   };
@@ -3853,6 +3854,7 @@ isAvailablePartyMember(this: NPCAlly) : boolean {
   if (this == PersonaDB.getNavigator()) {return false;}
   if (!this.hasPlayerOwner) {return false;}
   if (this.inActiveParty) {return false;}
+  if (this.hp <=0 ) {return false;}
   if (this.hasStatus(["exhausted", "jailed", "crippled"])) {return false;}
   return true;
 }

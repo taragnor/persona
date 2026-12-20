@@ -174,7 +174,10 @@ export class PersonaHandleBarsHelpers {
       if (!actor.isValidCombatant()) {return false;}
       return actor.isRealPC() || actor.isNPCAlly() || actor.isDMon() || (actor.isShadow() && actor.isPersona());
     },
-    "isShadow" : (actor: PersonaActor) => {
+    "isShadow" : (actor: PersonaActor | Persona) => {
+      if (actor instanceof Persona) {
+        actor = actor.user;
+      }
       return actor.isShadow();
     },
 
