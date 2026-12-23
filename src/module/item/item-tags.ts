@@ -125,8 +125,10 @@ export class ItemTagManager<I extends PersonaItem> extends TagManager<TagType>{
     }
     return val;
   }
+
   #autoTags_usable(power: Usable): TagType[] {
     const list : TagType [] = [];
+    if (power.isPassive()) {return list;}
     if (power.system.instantKillChance != 'none') {
       list.pushUnique('instantKill');
     }
