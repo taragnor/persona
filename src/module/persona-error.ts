@@ -103,7 +103,7 @@ export class PersonaError extends Error {
     return "unknown type";
   }
 
-	 static notifyGM(data: {errorMsg: string, stack ?: string}, ...debugArgs : unknown[]) {
+	 static notifyGM(data: {errorMsg: string, stack ?: string}, ...debugArgs : unknown[]) : void {
 
      if (!game || !game.user) {return;}
      if (game.user.isGM) {
@@ -124,7 +124,7 @@ export class PersonaError extends Error {
      }, gmIds);
    }
 
-	 static onRecieveRemoveError( {errorMsg, trace, userId, args}: RemoteErrorInfo) {
+	 static onRecieveRemoveError( {errorMsg, trace, userId, args}: RemoteErrorInfo) : void {
 			const user = game.users.get(userId);
 			ui.notifications.warn(`Error report recieved from ${user?.name}`);
 			console.warn(`Player Error (${user?.name}): ${errorMsg}\n\n ${trace}`);

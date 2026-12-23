@@ -1352,21 +1352,14 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
   }
 
   static getModifier( effects: readonly ConditionalEffectC[], bonusTypes: MaybeArray<NonDeprecatedModifierType>) : ModifierListItem[] {
+    //this potentially allows duplicates
     bonusTypes = Array.isArray(bonusTypes) ? bonusTypes : [bonusTypes];
     return bonusTypes.flatMap( btype => {
       return effects
         .filter( eff => eff.grantsBonusTypeV1(btype))
         .map(eff => {
-          const source = eff.source ? PersonaDB.find(eff.source) : undefined;
-          const realSource = eff.realSource ? PersonaDB.find(eff.realSource) : undefined;
-          const ownerName = eff.owner ? PersonaDB.findActor(eff.owner)?.name ?? "" : "" ;
-          const name = realSource
-            ? `${ownerName} (${realSource?.name})`
-            : source
-            ? `${ownerName} (${source.name})`
-            : this.name;
           return ({
-            name,
+            name : eff.name,
             source: eff.source,
             owner: eff.owner,
             realSource: eff.realSource,
@@ -1734,8 +1727,7 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
   isPassive(this: UsableAndCard) : boolean {
     if (this.system.type == 'skillCard') {return false;}
     const item = this as Usable;
-    return item.system.subtype == 'passive' ||
-      item.hasTag('passive', null); //this seems to cause problems, do we want it?
+    return item.system.subtype == 'passive';
   }
 
   canBeUsedInCombat () : boolean {
@@ -2481,12 +2473,14 @@ isStatusEffect(this: UsableAndCard) : boolean {
 }
 
 isMultiTarget(this: UsableAndCard) : boolean {
+  if (this.isPassive()) {return false;}
   if (this.system.type == 'skillCard') {return false;}
   const targets = this.targets();
   return !TARGETTING_TABLE[targets].singleTarget;
 }
 
 isAoE(this: UsableAndCard) : boolean {
+  if (this.isPassive()) {return false;}
   if (this.system.type == 'skillCard') {return false;}
   const targets = this.targets();
   return TARGETTING_TABLE[targets].AoE;

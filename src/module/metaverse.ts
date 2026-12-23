@@ -125,7 +125,6 @@ export class Metaverse {
     }
   }
 
-
   static async randomizeMementos (lvl?: number) {
     if (!game.user.isGM) {return;}
     if (!(await HTMLTools.confirmBox("reset Mementos?", "Reset Mementos dungeon?"))) {

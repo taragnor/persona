@@ -97,7 +97,7 @@ export class ConditionalEffectC {
   }
 
   private _buildOwnershipData( sourceItem: N<ConditonalEffectHolderItem> , sourceActor: N<PersonaActor>, realSource : N<ConditonalEffectHolderItem>) {
-    const creationId= ConditionalEffectC.getCreationId();
+    const creationId = ConditionalEffectC.getCreationId();
     this._ownershipData = {
       owner: sourceActor?.accessor,
       source: sourceItem != null ? sourceItem.accessor : undefined,
@@ -225,8 +225,8 @@ export class ConditionalEffectC {
           ret =  parent.displayedName + ` ${ret}`;
         }
       }
-
     }
+
     if (this.owner) {
       const ownerName = this.findOwner()?.name;
       ret += ` (${ownerName})`;

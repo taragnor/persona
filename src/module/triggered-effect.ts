@@ -11,6 +11,7 @@ import {CombatEngine} from "./combat/combat-engine.js";
 import {ConditionalEffectC} from "./conditionalEffects/conditional-effect-class.js";
 import {PersonaTargetting} from "./combat/persona-targetting.js";
 import {checkSituationProp} from "../config/situation.js";
+import {ConsequenceC} from "./conditionalEffects/consequence-class.js";
 
 type TriggerParam<T extends Trigger=Trigger> = PartialKeys<TriggeredSituation.TriggerSituation, "triggeringUser"> & {trigger: T};
 
@@ -42,7 +43,7 @@ export class TriggeredEffect {
     return consequences;
   }
 
-  private static _getTriggerConsequences ( triggers: ConditionalEffectC[], situation: Situation) {
+  private static _getTriggerConsequences ( triggers: ConditionalEffectC[], situation: Situation) : ConsequenceC[] {
     return triggers.flatMap ( CE => {
       try {
         return CE.getActiveConsequences(situation);

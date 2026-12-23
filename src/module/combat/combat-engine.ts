@@ -961,7 +961,9 @@ export class CombatEngine {
     }
     const atkAndDefenderMods = CombatEngine.getAttackerAndDefenderModifiers(mods, attacker, target, power);
     calc.add(1, atkAndDefenderMods, "Unified Mods");
-    // Debug(atkAndDefenderMods);
+    // if (PersonaSettings.debugMode()) {
+    //   Debug(atkAndDefenderMods);
+    // }
     return calc;
   }
 

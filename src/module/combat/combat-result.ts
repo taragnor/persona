@@ -945,7 +945,7 @@ export class CombatResult  {
       }
     };
     try {
-    return StringUtilities.replaceStr(msg, resolver);
+      return StringUtilities.replaceStr(msg, resolver);
     } catch (e) {
       PersonaError.softFail(e as Error, msg, situation);
       return `ERROR :${msg}`;
@@ -973,7 +973,6 @@ export interface ActorChange<T extends PersonaActor = PersonaActor> {
 	removeStatus: (Pick<StatusEffect, "id"> | {id: ActiveEffect["id"]})[],
   localEffects: Sourced<LocalEffect>[],
 }
-
 
 export type AttackResult = {
   result: keyof typeof ATTACK_RESULT,
