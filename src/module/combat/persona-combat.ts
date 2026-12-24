@@ -687,8 +687,16 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (comb && this.interruptCombatant()) {
       return this.interruptCombatant();
     }
+    const origTurn = this.getFlag("persona", "origTurn");
+    if (typeof origTurn == "number" && this.turn != origTurn) {
+      return this.turns[origTurn] as PersonaCombatant;
+    }
     if (!comb || !PersonaCombat.isPersonaCombatant(comb)) {return undefined;}
     return comb;
+  }
+
+  get superCombatant(): U<PersonaCombatant> {
+    return super.combatant as PersonaCombatant;
   }
 
   async setInterruptCombatant(comb: Combatant<ValidAttackers> | ValidAttackers): Promise<void> {
@@ -704,6 +712,7 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
       return;
     }
     if (comb == this.combatant) { return; }
+    await this.setFlag("persona", "origTurn", this.turn);
     await this.setFlag("persona", "interruptCombatant", comb.id);
     this.onCombatantSwitch(comb as PersonaCombatant);
     if (comb.actor?.isValidCombatant()) {
@@ -729,6 +738,11 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   async clearInterruptCombatant() : Promise<void> {
     if (this.getFlag("persona", "interruptCombatant") != undefined) {
       await this.unsetFlag("persona", "interruptCombatant");
+      const origTurn = this.getFlag("persona", "origTurn");
+      if (origTurn != this.turn) {
+        await this.update({turn: origTurn});
+      }
+      await this.unsetFlag("persona", "origTurn");
     }
   }
 

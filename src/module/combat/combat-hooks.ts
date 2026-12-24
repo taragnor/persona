@@ -193,6 +193,7 @@ export class CombatHooks {
 
   }
 
+
 } //end of class
 
 declare global {
