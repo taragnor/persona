@@ -423,18 +423,23 @@ export class OpenerManager {
     if (!this.validateCombatant(combatant)) {
       return;
     }
-    if (await this._checkForIllegalOpener(combatant)) {
-      return;
-    }
-    await this.modifyOpenerMsg (option);
-    if (option.power != undefined) {
-      await this.execOpenerPower(combatant, option.power, targetIndex);
-    } else {
-      await this.simpleOpenerMsg(combatant, option);
-    }
-    await this.cleanUpAfterOpener(combatant);
-    await this.processOptionEffects(combatant, option.optionEffects);
-
+    await lockObject(combatant, async () => {
+      if (await this._checkForIllegalOpener(combatant)) {
+        return;
+      }
+      await this.modifyOpenerMsg (option);
+      if (option.power != undefined) {
+        await this.execOpenerPower(combatant, option.power, targetIndex);
+      } else {
+        await this.simpleOpenerMsg(combatant, option);
+      }
+      await this.cleanUpAfterOpener(combatant);
+      await this.processOptionEffects(combatant, option.optionEffects);
+    }, {
+      "inUseMsg": undefined,
+      "suppressMessages": true,
+      "timeoutMs": 8000,
+    });
   }
 
   async execOpenerPower(combatant: PersonaCombatant, powerData: NonNullable<OpenerOption["power"]>, targetIndex ?: number) {

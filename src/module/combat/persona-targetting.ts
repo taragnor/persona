@@ -280,7 +280,6 @@ export class PersonaTargetting {
   hasValidTargets(combatant: PersonaCombatant, situation ?: Situation) : boolean {
     const targets = this.getValidTargetsFor(combatant, situation);
     return targets.length > 0;
-
   }
 
   static isValidTargetFor(usable: UsableAndCard, user: PersonaCombatant, target: PersonaCombatant, situation?:Situation): boolean {
