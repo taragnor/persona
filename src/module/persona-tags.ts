@@ -50,7 +50,7 @@ export class PersonaTagManager<PType extends Persona> extends TagManager<TagType
       ...this._autoTags(),
       ...this.userTypeTags(),
     ];
-    const base = ([] as ret)
+    const base : ret = ([] as ret)
       .pushUnique(...this.idCheck(sources));
     const extraTags = base.map(tag => TagManager.searchForPotentialTagMatch(tag))
       .filter (x=> x != undefined)
@@ -117,7 +117,7 @@ export class PersonaTagManager<PType extends Persona> extends TagManager<TagType
     if (this.user.isUsingMetaPod()) {
       autoPTags.pushUnique("simulated");
     }
-    switch (this.source.system.creatureType) {
+    switch (this.source.creatureType) {
       case "enemy-metaverse-user":
       case "persona":
         autoPTags.pushUnique("persona");

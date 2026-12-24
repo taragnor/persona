@@ -277,6 +277,12 @@ export class PersonaTargetting {
     return PersonaTargetting.getValidTargetsFor(this.power, user, possibleTargets, situation);
   }
 
+  hasValidTargets(combatant: PersonaCombatant, situation ?: Situation) : boolean {
+    const targets = this.getValidTargetsFor(combatant, situation);
+    return targets.length > 0;
+
+  }
+
   static isValidTargetFor(usable: UsableAndCard, user: PersonaCombatant, target: PersonaCombatant, situation?:Situation): boolean {
     const userActor = user.token.actor;
     const targetActor = target.token.actor;

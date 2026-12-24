@@ -9,7 +9,7 @@ import { Trigger } from "../../config/triggers.js";
 import { PersonaRoller } from "../persona-roll.js";
 import { randomSelect, weightedChoice } from "../utility/array-tools.js";
 import { MainModifierOptions, Persona } from "../persona-class.js";
-import { SHADOW_CREATURE_TYPE, SHADOW_ROLE } from "../../config/shadow-types.js";
+import { SHADOW_CREATURE_TYPE, SHADOW_CREATURE_TYPE_LIST, SHADOW_ROLE } from "../../config/shadow-types.js";
 import { PowerTag } from "../../config/power-tags.js";
 import { POWER_TAGS_LIST } from "../../config/power-tags.js";
 import { fatigueLevelToStatus, STATUSES_BY_TAG } from "../../config/status-effects.js";
@@ -27,7 +27,7 @@ import { TAROT_DECK } from "../../config/tarot.js";
 import { localize } from "../persona.js";
 import { STATUS_EFFECT_LIST } from "../../config/status-effects.js";
 import { STATUS_EFFECT_TRANSLATION_TABLE } from "../../config/status-effects.js";
-import { PersonaCombat } from "../combat/persona-combat.js";
+import { PersonaCombat, PersonaCombatant } from "../combat/persona-combat.js";
 import { PersonaActorSheetBase } from "./sheets/actor-sheet-base.js";
 import { Logger } from "../utility/logger.js";
 import { STUDENT_SKILLS } from "../../config/student-skills.js";
@@ -701,6 +701,31 @@ export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, Persona
 
   get canUseWildPersonas() : boolean {
     return this.class.system.maxPersonas > 0;
+  }
+
+  canPush() : boolean{
+    try {
+      if (!this.isValidCombatant()) {return false;}
+      const pushPower = PersonaDB.getBasicPower("Push");
+      if (!pushPower) {return false;}
+      if (!this.persona().canUsePower(pushPower)) {return false;}
+      const comb = PersonaCombat.combat?.getCombatantsByActor(this)?.at(0);
+      if (!comb || !pushPower.targeting().hasValidTargets(comb as PersonaCombatant)) {return false;}
+      return true;
+    } catch (e) {
+      PersonaError.softFail(e);
+      return false;
+    }
+  }
+
+  get creatureType() : typeof SHADOW_CREATURE_TYPE_LIST[number] | "pc" | "npc" | "other" {
+    if (this.isNPC()) {return "npc";}
+    if (this.isPC()) {return "pc";}
+    if (this.isNPCAlly()) {return "npc-ally";}
+    if (this.isShadow()) {
+      return this.system.creatureType;
+    }
+    return "other";
   }
 
   get personaList() : Persona[] {

@@ -566,7 +566,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
   isFusable(): boolean {
     if (!this.isEligibleToBecomeWildPersona()) {return false;}
     if (this.hasTag("non-fusable-variant")) {return false;}
-    if (this.source.system.creatureType == "daemon") {return false;}
+    if (this.source.creatureType == "daemon") {return false;}
     return true;
   }
 
@@ -583,7 +583,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
 
   isDMon() : boolean {
     const source = this.source;
-    if (source.system.creatureType == "d-mon") {return true;}
+    if (source.creatureType == "d-mon") {return true;}
     if (source.isShadow() && source.hasCreatureTag("d-mon")) {return true;}
     return false;
   }
@@ -1187,8 +1187,7 @@ export class Persona<T extends ValidAttackers = ValidAttackers, S extends ValidA
 
   private _sideboardCheck(usable: UsableAndCard) : N<FailReason> {
     if (usable.isConsumable()) {return null;}
-    if (usable.isOpener(this)) {
-    }
+    // if (usable.isOpener(this)) { }
     return null;
   }
 

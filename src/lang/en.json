@@ -209,6 +209,7 @@
 	"persona.status.rested" : "Well Rested",
 	"persona.status.jailed" : "Imprisoned",
 	"persona.status.sticky" : "Defender",
+	"persona.status.pushing" : "Pushing",
 	"persona.status.baton-pass" : "Baton Pass",
 	"persona.status.tactical-shift" : "Tactical Shift",
 	"persona.status.challenged" : "Challenged",

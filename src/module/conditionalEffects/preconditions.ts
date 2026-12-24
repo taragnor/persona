@@ -837,7 +837,7 @@ function ActorBooleanComparison (condition: PreconditionType & BooleanComparison
     case "creature-type-is": {
       const target = getSubjectActors(condition, situation,  "conditionTarget", ownershipInfo)[0];
       if (!target) {return undefined;}
-      return multiCheckContains(condition.creatureType, [target.system.creatureType]);
+      return multiCheckContains(condition.creatureType, [target.creatureType]);
     }
 
     default:

@@ -35,7 +35,7 @@ export class FollowUpManager {
     const list = this.usableFollowUpsList(combatant, activationRoll, originalPower);
     if (list.length == 0) {return false;}
     const allowActAgain = combatant.actor.hasStatus("bonus-action");
-    await this.panel.setFollowUps(list, activationRoll, allowActAgain);
+    await this.panel.setFollowUps(combatant, list, activationRoll, allowActAgain);
     await CombatPanel.instance.setMode("main", token);
     // await CombatPanel.instance.setTarget(token);
     await SidePanelManager.push(this.panel);
@@ -68,15 +68,29 @@ export class FollowUpManager {
     const hasBonusAction = combatant.actor.effects
       .find( eff=> eff.statuses.has("bonus-action"));
     const personalList = this.personalFollowUps(combatant, activationRoll, originalPower);
+    const push = this.pushChoice(combatant);
     const bonusActionList = hasBonusAction ? [
       ...this.allOutCheck(combatant),
       ...personalList,
       ...this.teamWorkActions(combatant, activationRoll)
     ] : [
-      ...personalList
+      ...personalList,
+      ...push,
       ]
     ;
     return bonusActionList;
+  }
+
+  pushChoice(combatant: PersonaCombatant) : FollowUpActionData[] {
+    if (!combatant.actor.canPush()) { return [];}
+    const pushAction = PersonaDB.getBasicPower("Push");
+    if (!pushAction) {return [];}
+    return [ {
+      type: "area-power",
+      name: pushAction.displayedName,
+      power: pushAction,
+      combatant: combatant,
+    } ];
   }
 
   testFollowUpPrereqs(power: UsableAndCard, situation: Situation, user: ValidAttackers, originalPower: Usable): boolean {

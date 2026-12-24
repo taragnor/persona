@@ -141,7 +141,11 @@ export const STATUS_EFFECT_LIST = [
 		id: "rested",
 		img:  "icons/skills/social/thumbsup-approval-like.webp",
 		tags: ["downtime", "fatigue"],
-	}, {
+	},{
+    id: "pushing",
+		img:  "icons/svg/lever.svg",
+		tags: [],
+  }, {
 		id: "exhausted",
 		img:  "icons/svg/unconscious.svg",
 		tags: ["downtime", "baneful", "fatigue"],

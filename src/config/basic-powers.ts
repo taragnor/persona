@@ -9,6 +9,7 @@ export const BASIC_PC_POWER_NAMES = [
 	"Fight in Spirit (Offense)",
 	"Fight in Spirit (Defense)",
 	"Fight in Spirit (Recovery)",
+  "Push",
 ] as const;
 
 export const BASIC_SHADOW_POWER_NAMES = [

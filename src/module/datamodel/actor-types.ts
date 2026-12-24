@@ -64,7 +64,7 @@ export class PCSchema extends window.foundry.abstract.TypeDataModel {
       }),
       equipped: equipslots(),
       money: new num({integer: true, min: 0, initial:1}),
-      creatureType: new txt({ choices: SHADOW_CREATURE_TYPE_LIST, initial: "npc-ally"}),
+      // creatureType: new txt({ choices: SHADOW_CREATURE_TYPE_LIST, initial: "pc"}),
       ...tarotFields(),
       combat: new sch( {
         ...combatCommonStats(),
@@ -203,7 +203,7 @@ class NPCAllySchema extends foundry.abstract.TypeDataModel {
       ...BaseStuff.defineSchema(),
       ...SocialTargetBlockData(),
       equipped: equipslots(),
-      creatureType: new txt({ choices: ["npc-ally"] , initial: "npc-ally"}),
+      // creatureType: new txt({ choices: ["npc-ally"] , initial: "npc-ally"}),
       ...tarotFields(),
       combat: new sch( {
         ...combatCommonStats(),
@@ -246,7 +246,7 @@ export class NPCSchema extends foundry.abstract.TypeDataModel {
     const ret = {
       ...BaseStuff.defineSchema(),
       ...SocialTargetBlockData(),
-      creatureType: new txt({ choices: ["npc"] , initial: "npc"}),
+      // creatureType: new txt({ choices: ["npc"] , initial: "npc"}),
       ...tarotFields(),
       bio: personalBio(),
       questions: new arr( new embedded(SocialQuestionDM)),

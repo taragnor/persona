@@ -1062,8 +1062,6 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
   }
 
   async checkFollowUpAction(attacker: PToken, activationRoll: number, power: UsableAndCard ) : Promise<boolean> {
-    // const status = attacker.actor.effects
-    //   .find( eff=> eff.statuses.has("bonus-action"));
     if (power.isSkillCard()) {return false;}
     if (activationRoll > 0) {
       return await this.followUp.onFollowUpAction(attacker, power as Usable, activationRoll);
@@ -1148,10 +1146,10 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     }
     const boldName = `<b>${token.name}</b>`;
     let content = `<div>${boldName} has run out of actions.</div>`;
-    const pushMsg = `<div> ${boldName} can take an additional action by pushing themself, but this inflicts 1 fatigue level`;
-    if (actor.fatigueLevel >= 0 && actor.isPC() ) {
-      content = content  + pushMsg;
-    }
+    // const pushMsg = `<div> ${boldName} can take an additional action by pushing themself, but this inflicts 1 fatigue level`;
+    // if (actor.canPush()) {
+    //   content = content  + pushMsg;
+    // }
     if (actor.canEngage() && !this.isEngagedByAnyFoe(PersonaDB.getUniversalTokenAccessor(token))) {
       content += `<div> ${boldName} can choose target to engage</div>`;
     }
@@ -1745,9 +1743,9 @@ export class PersonaCombat extends Combat<ValidAttackers, PersonaCombatant> {
     if (
       this.isSocial
       || combatant.actor.hasStatusOfType("out-of-turn-action")
-      || combatant.actor.hasStatus('bonus-action'))
+      || combatant.actor.hasStatus('bonus-action')
+      || combatant.actor.hasStatus('pushing'))
     {
-
       return true;
     }
     if (!this.combatant) {return false;}

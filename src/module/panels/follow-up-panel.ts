@@ -1,5 +1,7 @@
 import {FollowUpActionData} from "../combat/follow-up-actions.js";
-import {PersonaCombat} from "../combat/persona-combat.js";
+import {PersonaCombat, PersonaCombatant} from "../combat/persona-combat.js";
+import {lockObject} from "../utility/anti-loop.js";
+import {sleep} from "../utility/async-wait.js";
 import {PersonaPanel} from "./sub-panel.js";
 
 
@@ -8,6 +10,7 @@ export class FollowUpPanel extends PersonaPanel {
   followUps: FollowUpActionData[] = [];
   activationRoll: number = -1;
   allowActAgain :boolean = true;
+  _combatant: PersonaCombatant;
 
   constructor() {
     super ("follow-up-panel");
@@ -19,6 +22,9 @@ export class FollowUpPanel extends PersonaPanel {
       {
         label: noActionLabel,
         onPress: () => this._noFollowUp(),
+      }, {
+        label: "End Turn",
+        onPress: () => this._endTurn(),
       }
     ];
   }
@@ -28,7 +34,17 @@ export class FollowUpPanel extends PersonaPanel {
     await this.pop();
   }
 
-  async setFollowUps(data: FollowUpActionData[], activationRoll: number, allowActAgain : boolean) {
+  async _endTurn() {
+    if (this._combatant != PersonaCombat.combat?.combatant) {return;}
+    await lockObject(this, async () => {
+      await this.pop();
+      await PersonaCombat.combat?.nextTurn();
+      await sleep (3000);
+    }, {"timeoutMs": 3000});
+  }
+
+  async setFollowUps(combatant: PersonaCombatant, data: FollowUpActionData[], activationRoll: number, allowActAgain : boolean) {
+    this._combatant = combatant;
     this.followUps = data;
     if (data.length > 0) {
       await this.updatePanel();

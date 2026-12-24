@@ -1230,7 +1230,7 @@ export class CombatEngine {
       }
     }
     if (combat.isSocial) {return true;}
-    if (!power.hasTag("end-turn-follow-up", attacker.actor) && combat?.outOfActions(attacker)) {
+    if (!power.hasTag(["end-turn-follow-up", "free-action"], attacker.actor) && combat?.outOfActions(attacker)) {
       if (!game.user.isGM) {
         ui.notifications.warn("You are out of actions");
         return false;

@@ -226,7 +226,6 @@ export class ConditionalEffectC {
         }
       }
     }
-
     if (this.owner) {
       const ownerName = this.findOwner()?.name;
       ret += ` (${ownerName})`;

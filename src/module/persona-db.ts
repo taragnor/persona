@@ -282,7 +282,7 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
     return this.#cache.powers = new Map(items);
   }
 
-  getBasicPower( name: typeof BASIC_SHADOW_POWER_NAMES[number] | typeof BASIC_PC_POWER_NAMES[number]) : Power | undefined {
+  getBasicPower( name: typeof BASIC_SHADOW_POWER_NAMES[number] | typeof BASIC_PC_POWER_NAMES[number]) : U<Power> {
     const power = PersonaDB.getItemByName(name) as Power | undefined;
     if (!power && !this.failLog.has(name))  {
       const msg =`Can't get basic power ${name}`;
