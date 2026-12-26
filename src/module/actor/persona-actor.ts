@@ -63,6 +63,7 @@ import {CancelTrigger} from "../../cancel-check-effect.js";
 import {FinalizedCombatResult} from "../combat/finalized-combat-result.js";
 import {XPGainReport, XPGainReportIndividual} from "../combat/xp-report.js";
 import {PersonaManager} from "./persona-manager.js";
+import {BASIC_POWERS} from "../../config/basic-powers.js";
 
 
 export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, PersonaAE> {
@@ -89,6 +90,7 @@ export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, Persona
   } as const;
 
   private cache2 = {
+    basicPowers: new PermanentCache( () => this._basicPowers()),
     startingLevel: new PermanentCache( () => this._startingLevel()),
     actorMainModifiers: new TimedCache( () => this._actorMainModifiers(), 1000),
     tarot: new PermanentCache( () => this._tarot()),
@@ -653,14 +655,14 @@ export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, Persona
   }
 
   /** gets the real NPC of an NPC Ally*/
-  getNPCProxyActor(this: NPCAlly) : NPC | PC | undefined {
+  getNPCProxyActor(this: NPCAlly) : U<NPC | PC> {
     const proxyId = this.system.NPCSocialProxyId;
     if (!proxyId)
     {return undefined;}
     const npc = PersonaDB.socialLinks()
       .find( x=> x.id == proxyId);
     if (!npc || npc.system.type != "npc" && npc.system.type != "pc") {
-      PersonaError.softFail(`Can't find Proxy actor for: ${this.name}`);
+      return undefined;
     }
     return npc;
   }
@@ -1059,24 +1061,36 @@ export class PersonaActor extends Actor<typeof ACTORMODELS, PersonaItem, Persona
   }
 
   get basicPowers() : readonly Power [] {
+    return this.cache2.basicPowers.value;
+  }
+
+  _basicPowers() : readonly Power[] {
+    let powerNameList : readonly string[] = [];
     switch (this.system.type) {
       case "npc": case "tarot":
         return [];
       case "shadow":
-        return PersonaItem.getBasicShadowPowers();
+        powerNameList = BASIC_POWERS.shadow;
+        break;
+        // return PersonaItem.getBasicShadowPowers();
       case "pc":
+        powerNameList = BASIC_POWERS.pc;
+        break;
       case "npcAlly": {
-        const arr = PersonaItem.getBasicPCPowers().slice();
-        const extraSkills = [
-          this.teamworkMove,
-        ].flatMap( x=> x != undefined ? [x] : []);
-        arr.push (...extraSkills);
-        return arr;
+        powerNameList = BASIC_POWERS.npc_ally;
+        break;
       }
       default:
-        this.system satisfies never;
         return [];
     }
+    const arr = powerNameList
+      .map (x => PersonaDB.getBasicPower(x))
+      .filter (x => x != undefined);
+    // const extraSkills = [
+    //   this.teamworkMove,
+    // ].flatMap( x=> x != undefined ? [x] : []);
+    // arr.push (...extraSkills);
+    return arr;
   }
 
   get navigatorSkills(): Power[] {

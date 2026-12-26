@@ -3,8 +3,6 @@ import { PersonaError } from "./persona-error.js";
 import { PersonaItem } from "./item/persona-item.js";
 import { DBAccessor } from "./utility/db-accessor.js";
 import { PersonaActor } from "./actor/persona-actor.js";
-import { BASIC_PC_POWER_NAMES } from "../config/basic-powers.js";
-import { BASIC_SHADOW_POWER_NAMES } from "../config/basic-powers.js";
 import {SocialEncounterCard} from "./social/social-card-executor.js";
 import {MultiTierCache, PermanentCache, TimedCache} from "./utility/cache.js";
 
@@ -282,7 +280,7 @@ class PersonaDatabase extends DBAccessor<PersonaActor, PersonaItem> {
     return this.#cache.powers = new Map(items);
   }
 
-  getBasicPower( name: typeof BASIC_SHADOW_POWER_NAMES[number] | typeof BASIC_PC_POWER_NAMES[number]) : U<Power> {
+  getBasicPower( name: string) : U<Power> {
     const power = PersonaDB.getItemByName(name) as Power | undefined;
     if (!power && !this.failLog.has(name))  {
       const msg =`Can't get basic power ${name}`;

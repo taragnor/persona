@@ -650,12 +650,6 @@ function getBoolTestState(condition: PreconditionType & {type: "boolean"}, situa
       return user?.isGM ?? undefined;
     }
 
-    // case "creature-type-is": {
-    //   const target = getSubjectActors(condition, situation,  "conditionTarget", ownershipInfo)[0];
-    //   if (!target) {return undefined;}
-    //   return multiCheckContains(condition.creatureType, [target.system.creatureType]);
-    // }
-
     case "social-availability": {
       return resolveSocialAvailabilityCheck(condition, situation, ownershipInfo);
     }
@@ -844,8 +838,6 @@ function ActorBooleanComparison (condition: PreconditionType & BooleanComparison
       condition satisfies never;
   }
 }
-
-
 
 function hasTagConditional(condition: PreconditionType & BooleanComparisonPC & {boolComparisonTarget: "has-tag"}, situation: Situation, ownershipInfo: EffectOwnershipData) : boolean | undefined {
   switch (condition.tagComparisonType) {

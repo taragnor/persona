@@ -20,8 +20,7 @@ import { PowerTag, POWER_TAGS } from '../../config/power-tags.js';
 import { localize } from '../persona.js';
 import { ModifierList, ModifierListItem } from '../combat/modifier-list.js';
 import { CardChoiceData, CardEvent, CardRoll } from '../../config/social-card-config.js';
-import { BASIC_PC_POWER_NAMES } from '../../config/basic-powers.js';
-import { BASIC_SHADOW_POWER_NAMES } from '../../config/basic-powers.js';
+import { BASIC_POWERS } from '../../config/basic-powers.js';
 import { PersonaError } from '../persona-error.js';
 import { PersonaActor } from '../actor/persona-actor.js';
 import { SLOTTYPES } from '../../config/slot-types.js';
@@ -61,10 +60,10 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
   private _tags = new ItemTagManager(this);
   _social_focus : boolean = false; //ghetto way of figuring this out, changing this variable when its given as a socail power
 
-  static #cache =  {
-    basicPCPowers: undefined as readonly Power[] | undefined,
-    basicShadowPowers: undefined as readonly Power[] | undefined,
-  };
+  // static #cache =  {
+  //   basicPCPowers: undefined as readonly Power[] | undefined,
+  //   basicShadowPowers: undefined as readonly Power[] | undefined,
+  // };
 
   declare parent: PersonaActor | undefined;
 
@@ -559,29 +558,29 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
     return PersonaDB.getUniversalItemAccessor(this);
   }
 
-  static getBasicPCPowers() : readonly Power[] {
-    if (!this.#cache.basicPCPowers)  {
-      const basic = BASIC_PC_POWER_NAMES;
-      this.#cache.basicPCPowers = basic.flatMap( powerName =>  {
-        const power = PersonaDB.getBasicPower(powerName);
-        if (!power) {return [];}
-        return [power];
-      });
-    }
-    return this.#cache.basicPCPowers;
-  }
+  // static getBasicPCPowers() : readonly Power[] {
+  //   if (!this.#cache.basicPCPowers)  {
+  //     const basic = BASIC_PC_POWER_NAMES;
+  //     this.#cache.basicPCPowers = basic.flatMap( powerName =>  {
+  //       const power = PersonaDB.getBasicPower(powerName);
+  //       if (!power) {return [];}
+  //       return [power];
+  //     });
+  //   }
+  //   return this.#cache.basicPCPowers;
+  // }
 
-  static getBasicShadowPowers() : readonly Power[] {
-    if (!this.#cache.basicShadowPowers)  {
-      const basic = BASIC_SHADOW_POWER_NAMES;
-      this.#cache.basicShadowPowers = basic.flatMap( powerName =>  {
-        const power = PersonaDB.getBasicPower(powerName);
-        if (!power) {return [];}
-        return [power];
-      });
-    }
-    return this.#cache.basicShadowPowers;
-  }
+  // static getBasicShadowPowers() : readonly Power[] {
+  //   if (!this.#cache.basicShadowPowers)  {
+  //     const basic = BASIC_SHADOW_POWER_NAMES;
+  //     this.#cache.basicShadowPowers = basic.flatMap( powerName =>  {
+  //       const power = PersonaDB.getBasicPower(powerName);
+  //       if (!power) {return [];}
+  //       return [power];
+  //     });
+  //   }
+  //   return this.#cache.basicShadowPowers;
+  // }
 
   isFocus(): this is Focus {
     return this.system.type == 'focus';
@@ -1985,11 +1984,14 @@ export class PersonaItem extends Item<typeof ITEMMODELS, PersonaActor, PersonaAE
     if (this.isSkillCard()) {return false;}
     if (this.isConsumable()) {return false;}
     const basics = [
-      ...PersonaItem.getBasicPCPowers(),
-      ...PersonaItem.getBasicShadowPowers(),
+      ...BASIC_POWERS.pc,
+      ...BASIC_POWERS.shadow,
+      ...BASIC_POWERS.npc_ally,
+      // ...PersonaItem.getBasicPCPowers(),
+      // ...PersonaItem.getBasicShadowPowers(),
     ];
     //straight up comparison failed for some reason, probably due to how Foundry draws from compendiums
-    return basics.some(pwr=> pwr.id == this.id);
+    return basics.some(pwrName=> pwrName == this.name);
   }
 
 
